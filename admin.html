@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeGuard Compliance — Admin</title>
+<style>
+  :root {
+    --navy: #0f2a43; --navy-dark: #0a1c2e; --teal: #0f8f8f; --teal-light: #e6f5f5;
+    --grey: #5a6672; --border: #d7dde2; --bg: #f4f7f9; --danger: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); margin: 0; color: #1c2733; -webkit-text-size-adjust: 100%;
+  }
+  .topbar { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); padding: 18px 20px; }
+  .topbar-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+  .logo span { color: #5fd4d4; }
+  .logo-tag { font-size: 12px; font-weight: 600; color: #9db3c4; margin-left: 10px; }
+  #signOutBtn { background: rgba(255,255,255,.12); border: none; color: #fff; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 7px; cursor: pointer; display: none; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 80px; }
+
+  /* --- login --- */
+  .login-card { max-width: 380px; margin: 60px auto; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; }
+  .login-card h1 { font-size: 19px; color: var(--navy); margin: 0 0 18px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; color: var(--navy); }
+  input[type=email], input[type=password], input[type=text] {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; font-family: inherit; background: #fbfcfd;
+  }
+  input:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px var(--teal-light); }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 9px; font-weight: 700; font-size: 14.5px; cursor: pointer; border: none; }
+  .btn-primary { background: var(--teal); color: #fff; width: 100%; margin-top: 18px; }
+  .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+  #loginMsg { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 13.5px; display: none; }
+  #loginMsg.err { background: #fdecea; color: #a3291b; border: 1px solid #f5c2bd; display: block; }
+
+  /* --- dashboard --- */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .stat-card .num { font-size: 26px; font-weight: 800; color: var(--navy); }
+  .stat-card .label { font-size: 12.5px; color: var(--grey); margin-top: 2px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .toolbar input, .toolbar select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; }
+  .toolbar input { flex: 1; min-width: 180px; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+
+  .sub-list { display: flex; flex-direction: column; gap: 12px; }
+  .sub-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; cursor: pointer; }
+  .sub-card:hover { border-color: var(--teal); }
+  .sub-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .sub-name { font-weight: 700; color: var(--navy); font-size: 16px; }
+  .sub-sub { font-size: 13px; color: var(--grey); margin-top: 2px; }
+  .sub-date { font-size: 12px; color: var(--grey); white-space: nowrap; }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tag { background: var(--teal-light); color: var(--navy); border: 1px solid #bfe3e3; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+  .tag.coverage { background: #f4f7f9; border-color: var(--border); }
+
+  .empty { text-align: center; padding: 60px 20px; color: var(--grey); }
+
+  /* --- detail modal --- */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,30,.5); z-index: 50; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; }
+  .overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; max-width: 680px; width: 100%; padding: 28px 26px; margin-bottom: 40px; }
+  .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 18px; }
+  .modal-top h2 { margin: 0; font-size: 20px; color: var(--navy); }
+  .modal-close { background: none; border: none; font-size: 22px; color: var(--grey); cursor: pointer; line-height: 1; }
+  .modal h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); margin: 20px 0 8px; }
+  .modal h3:first-of-type { margin-top: 0; }
+  .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; font-size: 14px; }
+  .kv-grid .k { color: var(--grey); }
+  .kv-grid .v { color: #1c2733; font-weight: 600; }
+  .rate-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+  .rate-row:last-child { border-bottom: none; }
+  .doc-link { display: inline-flex; align-items: center; gap: 6px; background: var(--teal-light); color: var(--navy); border: 1px solid #bfe3e3; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; text-decoration: none; margin: 4px 6px 0 0; }
+  .notes-block { font-size: 14px; line-height: 1.6; color: #30414f; white-space: pre-wrap; }
+  @media (max-width: 560px) { .kv-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div><span class="logo">Trade<span>Guard</span> Compliance</span><span class="logo-tag">Admin</span></div>
+    <button id="signOutBtn">Sign out</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div id="loginView" class="login-card">
+    <h1>Sign in to view submissions</h1>
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required autocomplete="username">
+      <label>Password</label>
+      <input type="password" id="loginPassword" required autocomplete="current-password">
+      <button type="submit" class="btn btn-primary" id="loginBtn">Sign in</button>
+      <div id="loginMsg"></div>
+    </form>
+  </div>
+
+  <div id="dashView" style="display:none;">
+    <div class="stats-row" id="statsRow"></div>
+    <div class="toolbar">
+      <input type="text" id="searchBox" placeholder="Search by company, contact or email…">
+      <select id="serviceFilter"><option value="">All services</option></select>
+      <select id="coverageFilter"><option value="">National &amp; regional</option><option value="national">National only</option><option value="regional">Regional only</option></select>
+      <button class="btn-outline" id="refreshBtn">Refresh</button>
+    </div>
+    <div id="listWrap"><div class="empty">Loading submissions…</div></div>
+  </div>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-top">
+      <h2 id="modalCompany"></h2>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://angzvzkcjfbicnwmtjcv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const loginView = document.getElementById('loginView');
+  const dashView = document.getElementById('dashView');
+  const signOutBtn = document.getElementById('signOutBtn');
+  const loginForm = document.getElementById('loginForm');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginMsg = document.getElementById('loginMsg');
+
+  let allContractors = [];
+  let allServices = [];
+
+  async function init() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) { showDash(); } else { showLogin(); }
+  }
+  init();
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') showLogin();
+  });
+
+  function showLogin() {
+    loginView.style.display = 'block';
+    dashView.style.display = 'none';
+    signOutBtn.style.display = 'none';
+  }
+  function showDash() {
+    loginView.style.display = 'none';
+    dashView.style.display = 'block';
+    signOutBtn.style.display = 'inline-block';
+    loadData();
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginMsg.className = ''; loginMsg.style.display = 'none';
+    loginBtn.disabled = true; loginBtn.textContent = 'Signing in…';
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    loginBtn.disabled = false; loginBtn.textContent = 'Sign in';
+    if (error) {
+      loginMsg.className = 'err';
+      loginMsg.textContent = 'Could not sign in — check your email and password.';
+      return;
+    }
+    showDash();
+  });
+
+  signOutBtn.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    showLogin();
+  });
+
+  const statsRow = document.getElementById('statsRow');
+  const listWrap = document.getElementById('listWrap');
+  const searchBox = document.getElementById('searchBox');
+  const serviceFilter = document.getElementById('serviceFilter');
+  const coverageFilter = document.getElementById('coverageFilter');
+  document.getElementById('refreshBtn').addEventListener('click', loadData);
+  searchBox.addEventListener('input', render);
+  serviceFilter.addEventListener('change', render);
+  coverageFilter.addEventListener('change', render);
+
+  async function loadData() {
+    listWrap.innerHTML = '<div class="empty">Loading submissions…</div>';
+    const [{ data: services }, { data: contractors }, { data: rates }, { data: docs }] = await Promise.all([
+      supabase.from('services').select('*').order('sort_order', { ascending: true }),
+      supabase.from('contractors').select('*').order('created_at', { ascending: false }),
+      supabase.from('contractor_rates').select('*'),
+      supabase.from('contractor_documents').select('*'),
+    ]);
+
+    if (!contractors) {
+      listWrap.innerHTML = '<div class="empty">Could not load submissions. Try refreshing, or check you\'re still signed in.</div>';
+      return;
+    }
+
+    allServices = services || [];
+    serviceFilter.innerHTML = '<option value="">All services</option>' +
+      allServices.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
+    const ratesByContractor = {};
+    (rates || []).forEach(r => { (ratesByContractor[r.contractor_id] ||= []).push(r); });
+    const docsByContractor = {};
+    (docs || []).forEach(d => { (docsByContractor[d.contractor_id] ||= []).push(d); });
+
+    allContractors = contractors.map(c => ({
+      ...c,
+      rates: (ratesByContractor[c.id] || []).map(r => ({ ...r, service: allServices.find(s => s.id === r.service_id) })),
+      docs: docsByContractor[c.id] || [],
+    }));
+
+    render();
+  }
+
+  function render() {
+    const q = searchBox.value.trim().toLowerCase();
+    const svcFilter = serviceFilter.value;
+    const covFilter = coverageFilter.value;
+
+    const filtered = allContractors.filter(c => {
+      if (q && !(`${c.company_name} ${c.contact_name} ${c.email}`.toLowerCase().includes(q))) return false;
+      if (svcFilter && !c.rates.some(r => String(r.service_id) === svcFilter)) return false;
+      if (covFilter && c.coverage_type !== covFilter) return false;
+      return true;
+    });
+
+    const total = allContractors.length;
+    const national = allContractors.filter(c => c.coverage_type === 'national').length;
+    const withDocs = allContractors.filter(c => c.docs.length > 0).length;
+    const last7 = allContractors.filter(c => c.created_at && (Date.now() - new Date(c.created_at).getTime()) < 7 * 24 * 3600 * 1000).length;
+
+    statsRow.innerHTML = `
+      <div class="stat-card"><div class="num">${total}</div><div class="label">Total submissions</div></div>
+      <div class="stat-card"><div class="num">${national}</div><div class="label">National coverage</div></div>
+      <div class="stat-card"><div class="num">${withDocs}</div><div class="label">With documents</div></div>
+      <div class="stat-card"><div class="num">${last7}</div><div class="label">Last 7 days</div></div>
+    `;
+
+    if (filtered.length === 0) {
+      listWrap.innerHTML = '<div class="empty">No submissions match your filters yet.</div>';
+      return;
+    }
+
+    listWrap.innerHTML = '<div class="sub-list">' + filtered.map(c => `
+      <div class="sub-card" data-id="${c.id}">
+        <div class="sub-top">
+          <div>
+            <div class="sub-name">${escapeHtml(c.company_name)}</div>
+            <div class="sub-sub">${escapeHtml(c.contact_name)} &middot; ${escapeHtml(c.email)} &middot; ${escapeHtml(c.phone)}</div>
+          </div>
+          <div class="sub-date">${formatDate(c.created_at)}</div>
+        </div>
+        <div class="tag-row">
+          <span class="tag coverage">${c.coverage_type === 'national' ? 'National' : 'Regional'}</span>
+          ${c.rates.map(r => `<span class="tag">${escapeHtml(r.service ? r.service.name : 'Service')}</span>`).join('')}
+          ${c.docs.length ? `<span class="tag coverage">${c.docs.length} document${c.docs.length > 1 ? 's' : ''}</span>` : ''}
+        </div>
+      </div>
+    `).join('') + '</div>';
+
+    document.querySelectorAll('.sub-card').forEach(el => {
+      el.addEventListener('click', () => openModal(el.dataset.id));
+    });
+  }
+
+  const overlay = document.getElementById('overlay');
+  const modalCompany = document.getElementById('modalCompany');
+  const modalBody = document.getElementById('modalBody');
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  function closeModal() { overlay.classList.remove('open'); }
+
+  async function openModal(id) {
+    const c = allContractors.find(x => x.id === id);
+    if (!c) return;
+    modalCompany.textContent = c.company_name;
+
+    let docsHtml = '';
+    if (c.docs.length) {
+      const links = await Promise.all(c.docs.map(async d => {
+        const { data } = await supabase.storage.from('contractor-documents').createSignedUrl(d.storage_path, 3600);
+        return data ? `<a class="doc-link" href="${data.signedUrl}" target="_blank" rel="noopener">&#128196; ${escapeHtml(d.file_name)}</a>` : '';
+      }));
+      docsHtml = links.join('');
+    }
+
+    modalBody.innerHTML = `
+      <h3>Contact</h3>
+      <div class="kv-grid">
+        <div class="k">Contact name</div><div class="v">${escapeHtml(c.contact_name)}</div>
+        <div class="k">Email</div><div class="v">${escapeHtml(c.email)}</div>
+        <div class="k">Phone</div><div class="v">${escapeHtml(c.phone)}</div>
+        <div class="k">Website</div><div class="v">${c.website ? escapeHtml(c.website) : '&mdash;'}</div>
+        <div class="k">Trading name</div><div class="v">${c.trading_name ? escapeHtml(c.trading_name) : '&mdash;'}</div>
+        <div class="k">Company number</div><div class="v">${c.company_number ? escapeHtml(c.company_number) : '&mdash;'}</div>
+      </div>
+      ${c.address ? `<h3>Address</h3><div class="notes-block">${escapeHtml(c.address)}</div>` : ''}
+
+      <h3>Coverage &amp; capacity</h3>
+      <div class="kv-grid">
+        <div class="k">Coverage</div><div class="v">${c.coverage_type === 'national' ? 'National' : 'Regional'}</div>
+        <div class="k">Regions</div><div class="v">${c.coverage_regions ? escapeHtml(c.coverage_regions) : '&mdash;'}</div>
+        <div class="k">Jobs/week capacity</div><div class="v">${c.capacity_per_week ?? '&mdash;'}</div>
+        <div class="k">Notice needed (days)</div><div class="v">${c.lead_time_days ?? '&mdash;'}</div>
+      </div>
+
+      <h3>Services &amp; rates</h3>
+      ${c.rates.length ? c.rates.map(r => `
+        <div class="rate-row">
+          <div>${escapeHtml(r.service ? r.service.name : 'Service')}${r.rate_notes ? ' — ' + escapeHtml(r.rate_notes) : ''}</div>
+          <div>${r.day_rate ? '£' + r.day_rate + '/day' : ''}${r.day_rate && r.unit_rate ? ' · ' : ''}${r.unit_rate ? '£' + r.unit_rate + ' unit' : ''}</div>
+        </div>
+      `).join('') : '<div class="notes-block">None recorded</div>'}
+      ${c.other_services ? `<div class="notes-block" style="margin-top:10px;"><strong>Other services:</strong> ${escapeHtml(c.other_services)}</div>` : ''}
+
+      <h3>Compliance &amp; insurance</h3>
+      <div class="kv-grid">
+        <div class="k">Accreditations</div><div class="v">${c.accreditations ? escapeHtml(c.accreditations) : '&mdash;'}</div>
+        <div class="k">DBS checked</div><div class="v">${c.dbs_checked ? 'Yes' : 'No / not stated'}</div>
+        <div class="k">PL insurance</div><div class="v">${c.pl_insurance_level ? escapeHtml(c.pl_insurance_level) : '&mdash;'}</div>
+        <div class="k">PI insurance</div><div class="v">${c.pi_insurance_level ? escapeHtml(c.pi_insurance_level) : '&mdash;'}</div>
+        <div class="k">Insurance expiry</div><div class="v">${c.insurance_expiry ? escapeHtml(c.insurance_expiry) : '&mdash;'}</div>
+      </div>
+      ${docsHtml ? `<h3>Documents</h3><div>${docsHtml}</div>` : ''}
+
+      <h3>Commercial terms</h3>
+      <div class="kv-grid">
+        <div class="k">Payment terms</div><div class="v">${c.payment_terms ? escapeHtml(c.payment_terms) : '&mdash;'}</div>
+        <div class="k">Invoicing frequency</div><div class="v">${c.invoicing_frequency ? escapeHtml(c.invoicing_frequency) : '&mdash;'}</div>
+        <div class="k">Min call-out charge</div><div class="v">${c.min_callout_charge ? '£' + c.min_callout_charge : '&mdash;'}</div>
+        <div class="k">Urgent surcharge</div><div class="v">${c.emergency_surcharge_pct ? c.emergency_surcharge_pct + '%' : '&mdash;'}</div>
+        <div class="k">White-label reports</div><div class="v">${c.white_label_reports ? 'Yes' : 'No / not stated'}</div>
+      </div>
+
+      ${c.notes ? `<h3>Notes</h3><div class="notes-block">${escapeHtml(c.notes)}</div>` : ''}
+      <h3>Submitted</h3>
+      <div class="notes-block">${formatDate(c.created_at, true)}</div>
+    `;
+    overlay.classList.add('open');
+  }
+
+  function formatDate(d, full) {
+    if (!d) return '';
+    const dt = new Date(d);
+    return full ? dt.toLocaleString('en-GB') : dt.toLocaleDateString('en-GB');
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+</script>
+</body>
+</html>
