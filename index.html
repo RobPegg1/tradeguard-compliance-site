@@ -137,6 +137,9 @@
       <p style="margin:0; font-size:14.5px; line-height:1.55; color:#30414f;">
         <strong style="color:var(--navy);">We're building a nationwide panel of accredited engineers</strong> to deliver compliance work for landlords, managing agents and warehouse operators. Fill this in once and we'll get in touch when there's live work in your area. Takes about 5 minutes.
       </p>
+      <p style="margin:10px 0 0; font-size:13px; color:var(--grey);">
+        Already registered? Use the personal link we gave you when you signed up to update your details or rates — lost it? Email <a href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a> and we'll resend it.
+      </p>
     </div>
 
     <form id="rateForm">
@@ -370,8 +373,10 @@
 
     try {
       const contractorId = crypto.randomUUID();
+      const updateToken = crypto.randomUUID();
       const { error: cErr } = await supabase.from('contractors').insert({
         id: contractorId,
+        update_token: updateToken,
         company_name: val('company_name'),
         trading_name: val('trading_name') || null,
         company_number: val('company_number') || null,
@@ -422,7 +427,26 @@
       }
 
       form.style.display = 'none';
-      showStatus('ok', "Thanks — that's been received. We'll be in touch if there's work in your area.");
+      const updateUrl = `${location.origin}/update.html?token=${updateToken}`;
+      statusMsg.className = 'ok';
+      statusMsg.innerHTML = `
+        Thanks — that's been received. We'll be in touch if there's work in your area.<br><br>
+        <strong>Save this link</strong> — it's the only way to update your details or rates later without going through us:<br>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <input type="text" readonly id="updateLinkBox" value="${updateUrl}" style="flex:1; min-width:200px; font-size:13px; padding:9px 10px;">
+          <button type="button" id="copyUpdateLink" class="btn btn-primary" style="padding:9px 16px; font-size:13px;">Copy link</button>
+        </div>
+      `;
+      statusMsg.style.display = 'block';
+      document.getElementById('copyUpdateLink').addEventListener('click', () => {
+        const box = document.getElementById('updateLinkBox');
+        box.select();
+        navigator.clipboard.writeText(box.value).then(() => {
+          const btn = document.getElementById('copyUpdateLink');
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy link'; }, 1800);
+        });
+      });
     } catch (err) {
       console.error(err);
       showStatus('err', 'Something went wrong submitting the form. Please try again, or email us directly.');

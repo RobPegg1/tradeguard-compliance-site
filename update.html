@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeGuard Compliance — Update your details</title>
+<style>
+  :root {
+    --navy: #0f2a43; --navy-dark: #0a1c2e; --teal: #0f8f8f; --teal-light: #e6f5f5;
+    --grey: #5a6672; --border: #d7dde2; --bg: #f4f7f9; --danger: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); margin: 0; color: #1c2733; -webkit-text-size-adjust: 100%;
+  }
+  .topbar { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); padding: 18px 20px; }
+  .topbar-inner { max-width: 760px; margin: 0 auto; }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+  .logo span { color: #5fd4d4; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 90px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .card h2 .num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 11px; font-weight: 700; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; color: var(--navy); }
+  label.required::after { content: " *"; color: var(--danger); }
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], input[type=url], textarea, select {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; font-family: inherit; background: #fbfcfd; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px var(--teal-light); }
+  textarea { min-height: 64px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hint { font-size: 12.5px; color: var(--grey); margin-top: 6px; line-height: 1.4; }
+  .service-row { border: 1px solid var(--border); border-radius: 10px; padding: 4px 14px; margin-top: 10px; transition: border-color .15s, background .15s; }
+  .service-row.open { border-color: var(--teal); background: #fafefe; }
+  .service-row label.service-check { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 14px 0; cursor: pointer; }
+  .service-row input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--teal); flex-shrink: 0; }
+  .service-rates { display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .service-row.open .service-rates { display: grid; }
+  .submit-btn { width: 100%; padding: 16px; background: var(--teal); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; box-shadow: 0 2px 8px rgba(15,143,143,.3); }
+  .submit-btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  .checkbox-line { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; }
+  .checkbox-line input { width: 19px; height: 19px; accent-color: var(--teal); flex-shrink: 0; }
+  .checkbox-line span { font-size: 14px; font-weight: 600; color: var(--navy); }
+  #statusMsg { margin-top: 16px; padding: 16px; border-radius: 10px; font-size: 14px; display: none; text-align: center; }
+  #statusMsg.ok { background: #e6f5ee; color: #15663f; border: 1px solid #b7e3cc; display: block; }
+  #statusMsg.err { background: #fdecea; color: #a3291b; border: 1px solid #f5c2bd; display: block; }
+  #statusMsg.loading { background: #eef2f6; color: var(--navy); border: 1px solid var(--border); display: block; }
+  .center-card { max-width: 480px; margin: 60px auto; text-align: center; }
+  .center-card h1 { font-size: 19px; color: var(--navy); }
+  .center-card p { color: var(--grey); font-size: 14.5px; line-height: 1.55; }
+  footer { text-align: center; padding: 20px; font-size: 12px; color: var(--grey); }
+  @media (max-width: 560px) { .row2, .service-rates { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-inner"><div class="logo">Trade<span>Guard</span> Compliance</div></div></div>
+
+<div class="wrap">
+
+  <div id="loadingView" class="card center-card">
+    <h1>Loading your details&hellip;</h1>
+  </div>
+
+  <div id="notFoundView" class="card center-card" style="display:none;">
+    <h1>We couldn't find that link</h1>
+    <p>This update link may have expired or been typed incorrectly. Email us at <a href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a> and we'll send you a fresh one.</p>
+  </div>
+
+  <form id="updateForm" style="display:none;">
+    <div class="card" style="border-left:4px solid var(--teal);">
+      <p style="margin:0; font-size:14.5px; line-height:1.55; color:#30414f;">
+        <strong style="color:var(--navy);" id="companyHeading"></strong> — update your details and rates below. Changes save immediately.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span>Company details</h2>
+      <label class="required">Company name</label>
+      <input type="text" id="company_name" required>
+      <div class="row2">
+        <div><label>Trading name (if different)</label><input type="text" id="trading_name"></div>
+        <div><label>Companies House number</label><input type="text" id="company_number"></div>
+      </div>
+      <div class="row2">
+        <div><label class="required">Contact name</label><input type="text" id="contact_name" required></div>
+        <div><label class="required">Phone</label><input type="tel" id="phone" required></div>
+      </div>
+      <div class="row2">
+        <div><label class="required">Email</label><input type="email" id="email" required></div>
+        <div><label>Website</label><input type="url" id="website" placeholder="https://"></div>
+      </div>
+      <label>Registered / trading address</label>
+      <textarea id="address"></textarea>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>Coverage &amp; capacity</h2>
+      <label class="required">Coverage</label>
+      <select id="coverage_type" required>
+        <option value="">Select one</option>
+        <option value="national">National — we cover the whole UK</option>
+        <option value="regional">Regional — specific areas only</option>
+      </select>
+      <div id="regionsWrap" style="display:none;">
+        <label>Which regions / postcode areas do you cover?</label>
+        <textarea id="coverage_regions" placeholder="e.g. Greater Manchester, Cheshire, WA and SK postcodes"></textarea>
+      </div>
+      <div class="row2">
+        <div><label>Jobs per week you could take on</label><input type="number" id="capacity_per_week" min="0" inputmode="numeric"></div>
+        <div><label>Notice needed to book a job (days)</label><input type="number" id="lead_time_days" min="0" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span>Services &amp; rates</h2>
+      <p class="hint">Tick every service you can cover and keep your rates up to date. Leave either rate field blank if it doesn't apply.</p>
+      <div id="servicesWrap"></div>
+      <label style="margin-top:18px;">Anything else you offer that isn't listed above?</label>
+      <textarea id="other_services" placeholder="e.g. asbestos surveys, legionella risk assessments, intruder alarm servicing"></textarea>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span>Compliance &amp; insurance</h2>
+      <label>Accreditations and registration numbers</label>
+      <textarea id="accreditations" placeholder="e.g. NICEIC 123456, Gas Safe 987654, BAFE SP205, FDIS certificated"></textarea>
+      <div class="row2">
+        <div><label>Public liability insurance level</label><input type="text" id="pl_insurance_level" placeholder="e.g. £5,000,000"></div>
+        <div><label>Professional indemnity level</label><input type="text" id="pi_insurance_level" placeholder="e.g. £1,000,000"></div>
+      </div>
+      <div class="row2">
+        <div><label>Insurance expiry date</label><input type="date" id="insurance_expiry"></div>
+        <div><label>&nbsp;</label><div class="checkbox-line" style="margin-top:9px;"><input type="checkbox" id="dbs_checked"><span>All engineers DBS checked</span></div></div>
+      </div>
+      <p class="hint">To update uploaded certificates or insurance documents, email us at <a href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a> — document re-upload isn't available here yet.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span>Commercial terms</h2>
+      <div class="row2">
+        <div>
+          <label>Payment terms you require</label>
+          <select id="payment_terms">
+            <option value="">Select</option><option>On completion</option><option>7 days</option><option>14 days</option><option>30 days</option><option>60 days</option>
+          </select>
+        </div>
+        <div>
+          <label>Preferred invoicing frequency</label>
+          <select id="invoicing_frequency">
+            <option value="">Select</option><option>Per job</option><option>Weekly batch</option><option>Monthly batch</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div><label>Minimum call-out charge, if any (£)</label><input type="number" id="min_callout_charge" min="0" step="0.01" inputmode="decimal"></div>
+        <div><label>Urgent / same-day surcharge (%)</label><input type="number" id="emergency_surcharge_pct" min="0" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="checkbox-line"><input type="checkbox" id="white_label_reports"><span>Happy to issue reports white-labelled under our branding</span></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">6</span>Anything else</h2>
+      <label>Notes for us</label>
+      <textarea id="notes" placeholder="Availability over Christmas, preferred job types, anything else worth knowing"></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">Save changes</button>
+    <div id="statusMsg"></div>
+  </form>
+
+</div>
+
+<footer>TradeGuard Compliance Ltd &middot; robert@rlpadvisory.co.uk &middot; 07500 475477</footer>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://angzvzkcjfbicnwmtjcv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+
+  const token = new URLSearchParams(location.search).get('token');
+
+  const loadingView = document.getElementById('loadingView');
+  const notFoundView = document.getElementById('notFoundView');
+  const form = document.getElementById('updateForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusMsg = document.getElementById('statusMsg');
+  const servicesWrap = document.getElementById('servicesWrap');
+  const coverageType = document.getElementById('coverage_type');
+  const regionsWrap = document.getElementById('regionsWrap');
+
+  coverageType.addEventListener('change', () => {
+    regionsWrap.style.display = coverageType.value === 'regional' ? 'block' : 'none';
+  });
+
+  let services = [];
+  let contractor = null;
+
+  async function init() {
+    if (!token) return showNotFound();
+
+    const [{ data: svc, error: svcErr }, { data: rpcData, error: rpcErr }] = await Promise.all([
+      supabase.from('services').select('*').order('sort_order', { ascending: true }),
+      supabase.rpc('get_contractor_by_token', { p_token: token }),
+    ]);
+
+    if (svcErr || !svc) return showNotFound();
+    if (rpcErr || !rpcData) return showNotFound();
+
+    services = svc;
+    contractor = rpcData;
+    renderServices();
+    fillForm();
+    loadingView.style.display = 'none';
+    form.style.display = 'block';
+  }
+  init();
+
+  function showNotFound() {
+    loadingView.style.display = 'none';
+    notFoundView.style.display = 'block';
+  }
+
+  function renderServices() {
+    const ratesById = {};
+    (contractor.rates || []).forEach(r => { ratesById[r.service_id] = r; });
+
+    servicesWrap.innerHTML = services.map(s => {
+      const r = ratesById[s.id];
+      const checked = r ? 'checked' : '';
+      const open = r ? 'open' : '';
+      return `
+      <div class="service-row ${open}" data-slug="${s.slug}" data-id="${s.id}">
+        <label class="service-check">
+          <input type="checkbox" class="svc-toggle" data-id="${s.id}" ${checked}>
+          ${escapeHtml(s.name)}
+        </label>
+        <div class="service-rates">
+          <div><label>Day rate (£)</label><input type="number" min="0" step="0.01" class="svc-dayrate" data-id="${s.id}" inputmode="decimal" value="${r && r.day_rate != null ? r.day_rate : ''}"></div>
+          <div><label>Rate ${escapeHtml(s.rate_unit_label)} (£)</label><input type="number" min="0" step="0.01" class="svc-unitrate" data-id="${s.id}" inputmode="decimal" value="${r && r.unit_rate != null ? r.unit_rate : ''}"></div>
+          <div style="grid-column: 1 / -1;"><label>Notes on this rate (optional)</label><input type="text" class="svc-notes" data-id="${s.id}" placeholder="e.g. minimum 10 doors per visit" value="${r && r.rate_notes ? escapeAttr(r.rate_notes) : ''}"></div>
+        </div>
+      </div>
+    `;
+    }).join('');
+    document.querySelectorAll('.svc-toggle').forEach(cb => {
+      cb.addEventListener('change', (e) => e.target.closest('.service-row').classList.toggle('open', e.target.checked));
+    });
+  }
+
+  function fillForm() {
+    document.getElementById('companyHeading').textContent = contractor.company_name || 'Your details';
+    setVal('company_name', contractor.company_name);
+    setVal('trading_name', contractor.trading_name);
+    setVal('company_number', contractor.company_number);
+    setVal('contact_name', contractor.contact_name);
+    setVal('phone', contractor.phone);
+    setVal('email', contractor.email);
+    setVal('website', contractor.website);
+    setVal('address', contractor.address);
+    setVal('coverage_type', contractor.coverage_type);
+    regionsWrap.style.display = contractor.coverage_type === 'regional' ? 'block' : 'none';
+    setVal('coverage_regions', contractor.coverage_regions);
+    setVal('capacity_per_week', contractor.capacity_per_week);
+    setVal('lead_time_days', contractor.lead_time_days);
+    setVal('accreditations', contractor.accreditations);
+    setVal('pl_insurance_level', contractor.pl_insurance_level);
+    setVal('pi_insurance_level', contractor.pi_insurance_level);
+    setVal('insurance_expiry', contractor.insurance_expiry);
+    document.getElementById('dbs_checked').checked = !!contractor.dbs_checked;
+    setVal('payment_terms', contractor.payment_terms);
+    setVal('invoicing_frequency', contractor.invoicing_frequency);
+    document.getElementById('white_label_reports').checked = !!contractor.white_label_reports;
+    setVal('min_callout_charge', contractor.min_callout_charge);
+    setVal('emergency_surcharge_pct', contractor.emergency_surcharge_pct);
+    setVal('other_services', contractor.other_services);
+    setVal('notes', contractor.notes);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideStatus();
+
+    const coverage = coverageType.value;
+    if (!coverage) return showStatus('err', 'Please select whether your coverage is national or regional.');
+    if (!val('company_name') || !val('contact_name') || !val('phone') || !val('email')) {
+      return showStatus('err', 'Please fill in all the required company detail fields.');
+    }
+
+    submitBtn.disabled = true; submitBtn.textContent = 'Saving…';
+    showStatus('loading', 'Saving your changes…');
+
+    const fields = {
+      company_name: val('company_name'),
+      trading_name: val('trading_name') || null,
+      company_number: val('company_number') || null,
+      contact_name: val('contact_name'),
+      email: val('email'),
+      phone: val('phone'),
+      website: val('website') || null,
+      address: val('address') || null,
+      coverage_type: coverage,
+      coverage_regions: coverage === 'regional' ? (val('coverage_regions') || null) : null,
+      capacity_per_week: val('capacity_per_week'),
+      lead_time_days: val('lead_time_days'),
+      accreditations: val('accreditations') || null,
+      pl_insurance_level: val('pl_insurance_level') || null,
+      pi_insurance_level: val('pi_insurance_level') || null,
+      insurance_expiry: val('insurance_expiry'),
+      dbs_checked: document.getElementById('dbs_checked').checked,
+      payment_terms: val('payment_terms') || null,
+      invoicing_frequency: val('invoicing_frequency') || null,
+      white_label_reports: document.getElementById('white_label_reports').checked,
+      min_callout_charge: val('min_callout_charge'),
+      emergency_surcharge_pct: val('emergency_surcharge_pct'),
+      other_services: val('other_services') || null,
+      notes: val('notes') || null,
+    };
+
+    const selected = [...document.querySelectorAll('.svc-toggle:checked')];
+    const rates = selected.map(cb => ({
+      service_id: Number(cb.dataset.id),
+      day_rate: strFromClass('svc-dayrate', cb.dataset.id),
+      unit_rate: strFromClass('svc-unitrate', cb.dataset.id),
+      rate_notes: strFromClass('svc-notes', cb.dataset.id) || null,
+    }));
+
+    const { data: ok, error } = await supabase.rpc('update_contractor_by_token', {
+      p_token: token, p_fields: fields, p_rates: rates,
+    });
+
+    submitBtn.disabled = false; submitBtn.textContent = 'Save changes';
+
+    if (error || !ok) {
+      showStatus('err', 'Something went wrong saving your changes. Please try again, or email us directly.');
+      return;
+    }
+    showStatus('ok', 'Saved — thanks for keeping your details up to date.');
+  });
+
+  function showStatus(cls, msg) { statusMsg.className = cls; statusMsg.textContent = msg; window.scrollTo(0, document.body.scrollHeight); }
+  function hideStatus() { statusMsg.className = ''; statusMsg.style.display = 'none'; }
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : v; }
+  function strFromClass(cls, id) { const el = document.querySelector(`.${cls}[data-id="${id}"]`); return el ? el.value.trim() : ''; }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function escapeAttr(s) { return escapeHtml(s); }
+</script>
+</body>
+</html>

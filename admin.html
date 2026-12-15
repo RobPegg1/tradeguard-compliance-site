@@ -353,7 +353,18 @@
       ${c.notes ? `<h3>Notes</h3><div class="notes-block">${escapeHtml(c.notes)}</div>` : ''}
       <h3>Submitted</h3>
       <div class="notes-block">${formatDate(c.created_at, true)}</div>
+      <h3>Self-update link</h3>
+      <div class="notes-block">Send this if they've lost theirs — it lets them update their own details and rates without going through you.</div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="text" readonly value="${location.origin}/update.html?token=${c.update_token}" style="flex:1; font-size:13px; padding:9px 10px; border:1px solid var(--border); border-radius:8px; font-family:inherit; background:#fbfcfd;">
+        <button type="button" class="btn-outline copy-update-link" data-token="${c.update_token}">Copy</button>
+      </div>
     `;
+    modalBody.querySelector('.copy-update-link')?.addEventListener('click', (e) => {
+      navigator.clipboard.writeText(`${location.origin}/update.html?token=${e.target.dataset.token}`);
+      e.target.textContent = 'Copied';
+      setTimeout(() => { e.target.textContent = 'Copy'; }, 1500);
+    });
     overlay.classList.add('open');
   }
 
