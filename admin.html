@@ -129,7 +129,11 @@
 
   const SUPABASE_URL = 'https://angzvzkcjfbicnwmtjcv.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68';
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // Use a distinct auth storage key so an admin login here never collides with (or gets
+  // picked up by) the public form page, which shares the same origin/localStorage.
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { storageKey: 'tradeguard-admin-auth' }
+  });
 
   const loginView = document.getElementById('loginView');
   const dashView = document.getElementById('dashView');
