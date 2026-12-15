@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeGuard Compliance</title>
+<style>
+  :root {
+    --navy: #0f2a43; --navy-dark: #0a1c2e; --teal: #0f8f8f; --teal-light: #e6f5f5;
+    --grey: #5a6672; --border: #d7dde2; --bg: #f4f7f9; --danger: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); margin: 0; color: #1c2733; -webkit-text-size-adjust: 100%;
+  }
+  .topbar { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); padding: 18px 20px; }
+  .topbar-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: #fff; cursor: pointer; }
+  .logo span { color: #5fd4d4; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: none; border: none; color: #c7d6e2; font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; }
+  nav button.active { background: rgba(255,255,255,.12); color: #fff; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 90px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .hero { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 36px 26px; text-align: center; margin-bottom: 20px; }
+  .hero h1 { font-size: 26px; color: var(--navy); margin: 0 0 10px; }
+  .hero p { font-size: 15.5px; color: #3a4a57; line-height: 1.6; max-width: 540px; margin: 0 auto 22px; }
+  .btn { display: inline-block; padding: 13px 26px; border-radius: 9px; font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; border: none; }
+  .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 2px 8px rgba(15,143,143,.3); }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .svc-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 16px; }
+  .svc-card .svc-name { font-weight: 700; color: var(--navy); font-size: 14.5px; margin-bottom: 6px; }
+  .svc-card .svc-desc { font-size: 12.5px; color: var(--grey); line-height: 1.45; }
+  .section-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px 20px; margin-bottom: 16px; }
+  .section-card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .why-list { margin: 0; padding-left: 20px; color: #3a4a57; font-size: 14.5px; line-height: 1.8; }
+  .contact-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .contact-chip { flex: 1; min-width: 180px; background: var(--teal-light); border: 1px solid #bfe3e3; border-radius: 10px; padding: 16px; text-decoration: none; color: var(--navy); display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .card h2 .num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 11px; font-weight: 700; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; color: var(--navy); }
+  label.required::after { content: " *"; color: var(--danger); }
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], input[type=url], textarea, select {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; font-family: inherit; background: #fbfcfd; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px var(--teal-light); }
+  textarea { min-height: 64px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hint { font-size: 12.5px; color: var(--grey); margin-top: 6px; line-height: 1.4; }
+  .service-row { border: 1px solid var(--border); border-radius: 10px; padding: 4px 14px; margin-top: 10px; transition: border-color .15s, background .15s; }
+  .service-row.open { border-color: var(--teal); background: #fafefe; }
+  .service-row label.service-check { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 14px 0; cursor: pointer; }
+  .service-row input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--teal); flex-shrink: 0; }
+  .service-rates { display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .service-row.open .service-rates { display: grid; }
+  .upload-box { border: 2px dashed var(--border); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  .upload-box:hover, .upload-box.dragover { border-color: var(--teal); background: var(--teal-light); }
+  .upload-box input[type=file] { display: none; }
+  .upload-box .ub-label { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .upload-box .ub-hint { font-size: 12px; color: var(--grey); margin-top: 4px; }
+  .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .file-chip { display: flex; align-items: center; justify-content: space-between; background: var(--teal-light); border: 1px solid #bfe3e3; border-radius: 8px; padding: 9px 12px; font-size: 13px; color: var(--navy); }
+  .file-chip button { background: none; border: none; color: var(--danger); font-size: 13px; cursor: pointer; font-weight: 600; padding: 0 0 0 10px; }
+  .submit-btn { width: 100%; padding: 16px; background: var(--teal); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; box-shadow: 0 2px 8px rgba(15,143,143,.3); }
+  .submit-btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  .checkbox-line { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; }
+  .checkbox-line input { width: 19px; height: 19px; accent-color: var(--teal); flex-shrink: 0; }
+  .checkbox-line span { font-size: 14px; font-weight: 600; color: var(--navy); }
+  #statusMsg { margin-top: 16px; padding: 16px; border-radius: 10px; font-size: 14px; display: none; text-align: center; }
+  #statusMsg.ok { background: #e6f5ee; color: #15663f; border: 1px solid #b7e3cc; display: block; }
+  #statusMsg.err { background: #fdecea; color: #a3291b; border: 1px solid #f5c2bd; display: block; }
+  #statusMsg.loading { background: #eef2f6; color: var(--navy); border: 1px solid var(--border); display: block; }
+  footer { text-align: center; padding: 20px; font-size: 12px; color: var(--grey); }
+  .hp-field { position: absolute; left: -9999px; top: -9999px; }
+  @media (max-width: 560px) { .row2, .service-rates, .grid3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo" data-nav="home">Trade<span>Guard</span> Compliance</div>
+    <nav>
+      <button data-nav="home">Home</button>
+      <button data-nav="signup">Subcontractor Sign-Up</button>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="view" id="view-home">
+    <div class="hero">
+      <h1>Compliance you can trust, delivered by a vetted engineer network</h1>
+      <p>TradeGuard Compliance manages gas safety, electrical, and fire compliance for landlords, managing agents and warehouse operators &mdash; backed by a nationwide panel of accredited, insured subcontractors.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="mailto:robert@rlpadvisory.co.uk?subject=TradeGuard%20Compliance%20enquiry">Get in touch</a>
+        <button class="btn btn-outline" data-nav="signup">Subcontractor sign-up</button>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="svc-card"><div class="svc-name">Gas Safety / CP12</div><div class="svc-desc">Annual landlord gas safety checks and certification.</div></div>
+      <div class="svc-card"><div class="svc-name">EICR</div><div class="svc-desc">Electrical installation condition reports for rental and commercial properties.</div></div>
+      <div class="svc-card"><div class="svc-name">Fire Risk Assessment</div><div class="svc-desc">Statutory assessments for HMOs, blocks and commercial premises.</div></div>
+      <div class="svc-card"><div class="svc-name">Fire Door Inspection</div><div class="svc-desc">Door-by-door compliance checks and remedial reporting.</div></div>
+      <div class="svc-card"><div class="svc-name">Extinguisher Servicing</div><div class="svc-desc">Routine servicing and certification of fire extinguishers.</div></div>
+      <div class="svc-card"><div class="svc-name">PAT Testing</div><div class="svc-desc">Portable appliance testing for landlords and commercial sites.</div></div>
+    </div>
+
+    <div class="section-card">
+      <h2>Why TradeGuard</h2>
+      <ul class="why-list">
+        <li>A single point of contact for every compliance certificate you need, across one property or a whole portfolio</li>
+        <li>Every engineer on our panel is accredited and insured &mdash; checked before they take on your work</li>
+        <li>Reports can be issued under your own branding where that matters to your business</li>
+        <li>National coverage, built region by region as our panel grows</li>
+      </ul>
+    </div>
+
+    <div class="section-card">
+      <h2>Get in touch</h2>
+      <div class="contact-row">
+        <a class="contact-chip" href="mailto:robert@rlpadvisory.co.uk">&#9993; robert@rlpadvisory.co.uk</a>
+        <a class="contact-chip" href="tel:07500475477">&#9742; 07500 475477</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-signup">
+    <div class="card" style="border-left:4px solid var(--teal);">
+      <p style="margin:0; font-size:14.5px; line-height:1.55; color:#30414f;">
+        <strong style="color:var(--navy);">We're building a nationwide panel of accredited engineers</strong> to deliver compliance work for landlords, managing agents and warehouse operators. Fill this in once and we'll get in touch when there's live work in your area. Takes about 5 minutes.
+      </p>
+    </div>
+
+    <form id="rateForm">
+      <!-- honeypot: real visitors never see or fill this; bots that fill every field will trip it -->
+      <div class="hp-field" aria-hidden="true">
+        <label for="website_2">Leave this field blank</label>
+        <input type="text" id="website_2" name="website_2" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="card">
+        <h2><span class="num">1</span>Company details</h2>
+        <label class="required">Company name</label>
+        <input type="text" id="company_name" required>
+        <div class="row2">
+          <div><label>Trading name (if different)</label><input type="text" id="trading_name"></div>
+          <div><label>Companies House number</label><input type="text" id="company_number"></div>
+        </div>
+        <div class="row2">
+          <div><label class="required">Contact name</label><input type="text" id="contact_name" required></div>
+          <div><label class="required">Phone</label><input type="tel" id="phone" required></div>
+        </div>
+        <div class="row2">
+          <div><label class="required">Email</label><input type="email" id="email" required></div>
+          <div><label>Website</label><input type="url" id="website" placeholder="https://"></div>
+        </div>
+        <label>Registered / trading address</label>
+        <textarea id="address"></textarea>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span>Coverage &amp; capacity</h2>
+        <label class="required">Coverage</label>
+        <select id="coverage_type" required>
+          <option value="">Select one</option>
+          <option value="national">National — we cover the whole UK</option>
+          <option value="regional">Regional — specific areas only</option>
+        </select>
+        <div id="regionsWrap" style="display:none;">
+          <label>Which regions / postcode areas do you cover?</label>
+          <textarea id="coverage_regions" placeholder="e.g. Greater Manchester, Cheshire, WA and SK postcodes"></textarea>
+        </div>
+        <div class="row2">
+          <div><label>Jobs per week you could take on</label><input type="number" id="capacity_per_week" min="0" inputmode="numeric"></div>
+          <div><label>Notice needed to book a job (days)</label><input type="number" id="lead_time_days" min="0" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">3</span>Services &amp; rates</h2>
+        <p class="hint">Tick every service you can cover and add your rates. Leave either rate field blank if it doesn't apply.</p>
+        <div id="servicesWrap"></div>
+        <label style="margin-top:18px;">Anything else you offer that isn't listed above?</label>
+        <textarea id="other_services" placeholder="e.g. asbestos surveys, legionella risk assessments, intruder alarm servicing"></textarea>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">4</span>Compliance &amp; insurance</h2>
+        <label>Accreditations and registration numbers</label>
+        <textarea id="accreditations" placeholder="e.g. NICEIC 123456, Gas Safe 987654, BAFE SP205, FDIS certificated"></textarea>
+        <div class="row2">
+          <div><label>Public liability insurance level</label><input type="text" id="pl_insurance_level" placeholder="e.g. £5,000,000"></div>
+          <div><label>Professional indemnity level</label><input type="text" id="pi_insurance_level" placeholder="e.g. £1,000,000"></div>
+        </div>
+        <div class="row2">
+          <div><label>Insurance expiry date</label><input type="date" id="insurance_expiry"></div>
+          <div><label>&nbsp;</label><div class="checkbox-line" style="margin-top:9px;"><input type="checkbox" id="dbs_checked"><span>All engineers DBS checked</span></div></div>
+        </div>
+        <label style="margin-top:18px;">Upload proof of accreditation, insurance or qualifications</label>
+        <div class="upload-box" id="uploadBox">
+          <input type="file" id="fileInput" multiple accept="image/*,.pdf">
+          <div class="ub-label">Tap to choose files, or drag them here</div>
+          <div class="ub-hint">Certificates, insurance schedules, accreditation cards — PDF or photo, up to 10MB each</div>
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">5</span>Commercial terms</h2>
+        <div class="row2">
+          <div>
+            <label>Payment terms you require</label>
+            <select id="payment_terms">
+              <option value="">Select</option><option>On completion</option><option>7 days</option><option>14 days</option><option>30 days</option><option>60 days</option>
+            </select>
+          </div>
+          <div>
+            <label>Preferred invoicing frequency</label>
+            <select id="invoicing_frequency">
+              <option value="">Select</option><option>Per job</option><option>Weekly batch</option><option>Monthly batch</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div><label>Minimum call-out charge, if any (£)</label><input type="number" id="min_callout_charge" min="0" step="0.01" inputmode="decimal"></div>
+          <div><label>Urgent / same-day surcharge (%)</label><input type="number" id="emergency_surcharge_pct" min="0" step="1" inputmode="numeric"></div>
+        </div>
+        <div class="checkbox-line"><input type="checkbox" id="white_label_reports"><span>Happy to issue reports white-labelled under our branding</span></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">6</span>Anything else</h2>
+        <label>Notes for us</label>
+        <textarea id="notes" placeholder="Availability over Christmas, preferred job types, anything else worth knowing"></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Submit rate card</button>
+      <div id="statusMsg"></div>
+    </form>
+  </div>
+
+</div>
+
+<footer>TradeGuard Compliance Ltd &middot; robert@rlpadvisory.co.uk &middot; 07500 475477</footer>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://angzvzkcjfbicnwmtjcv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const views = ['home', 'signup'];
+  function showView(name) {
+    views.forEach(v => document.getElementById('view-' + v).classList.toggle('active', v === name));
+    document.querySelectorAll('nav button, .logo').forEach(el => el.classList.toggle('active', el.dataset.nav === name));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => showView(el.dataset.nav)));
+  showView('home');
+
+  const servicesWrap = document.getElementById('servicesWrap');
+  const coverageType = document.getElementById('coverage_type');
+  const regionsWrap = document.getElementById('regionsWrap');
+  const form = document.getElementById('rateForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusMsg = document.getElementById('statusMsg');
+  const uploadBox = document.getElementById('uploadBox');
+  const fileInput = document.getElementById('fileInput');
+  const fileList = document.getElementById('fileList');
+
+  let services = [];
+  let uploadedFiles = []; // { file, name }
+  const formLoadedAt = Date.now();
+
+  coverageType.addEventListener('change', () => {
+    regionsWrap.style.display = coverageType.value === 'regional' ? 'block' : 'none';
+  });
+
+  async function loadServices() {
+    const { data, error } = await supabase.from('services').select('*').order('sort_order', { ascending: true });
+    if (error || !data) {
+      servicesWrap.innerHTML = '<p style="color:#a3291b;">Could not load the services list. Please refresh, or contact us directly.</p>';
+      return;
+    }
+    services = data;
+    renderServices();
+  }
+
+  function renderServices() {
+    servicesWrap.innerHTML = services.map(s => `
+      <div class="service-row" data-slug="${s.slug}" data-id="${s.id}">
+        <label class="service-check">
+          <input type="checkbox" class="svc-toggle" data-id="${s.id}" data-slug="${s.slug}">
+          ${escapeHtml(s.name)}
+        </label>
+        <div class="service-rates">
+          <div><label>Day rate (£)</label><input type="number" min="0" step="0.01" class="svc-dayrate" data-id="${s.id}" inputmode="decimal"></div>
+          <div><label>Rate ${escapeHtml(s.rate_unit_label)} (£)</label><input type="number" min="0" step="0.01" class="svc-unitrate" data-id="${s.id}" inputmode="decimal"></div>
+          <div style="grid-column: 1 / -1;"><label>Notes on this rate (optional)</label><input type="text" class="svc-notes" data-id="${s.id}" placeholder="e.g. minimum 10 doors per visit"></div>
+        </div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.svc-toggle').forEach(cb => {
+      cb.addEventListener('change', (e) => e.target.closest('.service-row').classList.toggle('open', e.target.checked));
+    });
+  }
+  loadServices();
+
+  uploadBox.addEventListener('click', () => fileInput.click());
+  ['dragover', 'dragenter'].forEach(ev => uploadBox.addEventListener(ev, (e) => { e.preventDefault(); uploadBox.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => uploadBox.addEventListener(ev, (e) => { e.preventDefault(); uploadBox.classList.remove('dragover'); }));
+  uploadBox.addEventListener('drop', (e) => queueFiles(e.dataTransfer.files));
+  fileInput.addEventListener('change', (e) => queueFiles(e.target.files));
+
+  function queueFiles(fl) {
+    for (const f of fl) {
+      if (f.size > 10 * 1024 * 1024) {
+        renderChip('skip_' + Math.random(), f.name, 'Too large (max 10MB) — not added');
+        continue;
+      }
+      uploadedFiles.push({ file: f, name: f.name });
+      renderChip('up_' + Math.random().toString(36).slice(2), f.name, 'Ready to upload');
+    }
+  }
+  function renderChip(id, name, status) {
+    const div = document.createElement('div');
+    div.className = 'file-chip'; div.id = id;
+    div.innerHTML = `<span>${escapeHtml(name)} — <em>${escapeHtml(status)}</em></span><button type="button">remove</button>`;
+    fileList.appendChild(div);
+    div.querySelector('button').addEventListener('click', () => { uploadedFiles = uploadedFiles.filter(f => f.name !== name); div.remove(); });
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideStatus();
+
+    // honeypot check — if this hidden field has anything in it, silently stop (bot behaviour)
+    if (document.getElementById('website_2').value.trim() !== '') {
+      showStatus('ok', "Thanks — that's been received. We'll be in touch if there's work in your area.");
+      form.reset();
+      return;
+    }
+    // basic time check — a genuine person takes more than a couple of seconds to fill this in
+    if (Date.now() - formLoadedAt < 3000) {
+      showStatus('err', 'Please take a moment to review the form before submitting.');
+      return;
+    }
+
+    const coverage = coverageType.value;
+    if (!coverage) return showStatus('err', 'Please select whether your coverage is national or regional.');
+    const selected = [...document.querySelectorAll('.svc-toggle:checked')];
+    if (selected.length === 0) return showStatus('err', 'Please tick at least one service you can cover.');
+    if (!val('company_name') || !val('contact_name') || !val('phone') || !val('email')) {
+      return showStatus('err', 'Please fill in all the required company detail fields.');
+    }
+
+    submitBtn.disabled = true; submitBtn.textContent = 'Submitting…';
+    showStatus('loading', 'Submitting your rate card…');
+
+    try {
+      const { data: contractor, error: cErr } = await supabase.from('contractors').insert({
+        company_name: val('company_name'),
+        trading_name: val('trading_name') || null,
+        company_number: val('company_number') || null,
+        contact_name: val('contact_name'),
+        email: val('email'),
+        phone: val('phone'),
+        website: val('website') || null,
+        address: val('address') || null,
+        coverage_type: coverage,
+        coverage_regions: coverage === 'regional' ? (val('coverage_regions') || null) : null,
+        capacity_per_week: numOrNull('capacity_per_week'),
+        lead_time_days: numOrNull('lead_time_days'),
+        accreditations: val('accreditations') || null,
+        pl_insurance_level: val('pl_insurance_level') || null,
+        pi_insurance_level: val('pi_insurance_level') || null,
+        insurance_expiry: val('insurance_expiry') || null,
+        dbs_checked: document.getElementById('dbs_checked').checked,
+        payment_terms: val('payment_terms') || null,
+        invoicing_frequency: val('invoicing_frequency') || null,
+        white_label_reports: document.getElementById('white_label_reports').checked,
+        min_callout_charge: numOrNull('min_callout_charge'),
+        emergency_surcharge_pct: numOrNull('emergency_surcharge_pct'),
+        other_services: val('other_services') || null,
+        notes: val('notes') || null,
+      }).select().single();
+
+      if (cErr) throw cErr;
+
+      const rateRows = selected.map(cb => ({
+        contractor_id: contractor.id,
+        service_id: Number(cb.dataset.id),
+        day_rate: numOrNullFromClass('svc-dayrate', cb.dataset.id),
+        unit_rate: numOrNullFromClass('svc-unitrate', cb.dataset.id),
+        rate_notes: strFromClass('svc-notes', cb.dataset.id) || null,
+      }));
+      const { error: rErr } = await supabase.from('contractor_rates').insert(rateRows);
+      if (rErr) throw rErr;
+
+      // upload documents, if any, after the contractor row exists
+      for (const f of uploadedFiles) {
+        const path = `${contractor.id}/${Date.now()}_${f.name}`.replace(/\s+/g, '_');
+        const { error: upErr } = await supabase.storage.from('contractor-documents').upload(path, f.file);
+        if (!upErr) {
+          await supabase.from('contractor_documents').insert({
+            contractor_id: contractor.id, storage_path: path, file_name: f.name,
+          });
+        }
+      }
+
+      form.style.display = 'none';
+      showStatus('ok', "Thanks — that's been received. We'll be in touch if there's work in your area.");
+    } catch (err) {
+      console.error(err);
+      showStatus('err', 'Something went wrong submitting the form. Please try again, or email us directly.');
+      submitBtn.disabled = false; submitBtn.textContent = 'Submit rate card';
+    }
+  });
+
+  function showStatus(cls, msg) { statusMsg.className = cls; statusMsg.textContent = msg; }
+  function hideStatus() { statusMsg.className = ''; statusMsg.style.display = 'none'; }
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function numOrNull(id) { const v = document.getElementById(id).value; return v === '' ? null : Number(v); }
+  function numOrNullFromClass(cls, id) { const el = document.querySelector(`.${cls}[data-id="${id}"]`); return el && el.value !== '' ? Number(el.value) : null; }
+  function strFromClass(cls, id) { const el = document.querySelector(`.${cls}[data-id="${id}"]`); return el ? el.value.trim() : ''; }
+</script>
+</body>
+</html>
