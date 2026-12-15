@@ -369,7 +369,9 @@
     showStatus('loading', 'Submitting your rate card…');
 
     try {
-      const { data: contractor, error: cErr } = await supabase.from('contractors').insert({
+      const contractorId = crypto.randomUUID();
+      const { error: cErr } = await supabase.from('contractors').insert({
+        id: contractorId,
         company_name: val('company_name'),
         trading_name: val('trading_name') || null,
         company_number: val('company_number') || null,
@@ -394,12 +396,12 @@
         emergency_surcharge_pct: numOrNull('emergency_surcharge_pct'),
         other_services: val('other_services') || null,
         notes: val('notes') || null,
-      }).select().single();
+      });
 
       if (cErr) throw cErr;
 
       const rateRows = selected.map(cb => ({
-        contractor_id: contractor.id,
+        contractor_id: contractorId,
         service_id: Number(cb.dataset.id),
         day_rate: numOrNullFromClass('svc-dayrate', cb.dataset.id),
         unit_rate: numOrNullFromClass('svc-unitrate', cb.dataset.id),
@@ -410,11 +412,11 @@
 
       // upload documents, if any, after the contractor row exists
       for (const f of uploadedFiles) {
-        const path = `${contractor.id}/${Date.now()}_${f.name}`.replace(/\s+/g, '_');
+        const path = `${contractorId}/${Date.now()}_${f.name}`.replace(/\s+/g, '_');
         const { error: upErr } = await supabase.storage.from('contractor-documents').upload(path, f.file);
         if (!upErr) {
           await supabase.from('contractor_documents').insert({
-            contractor_id: contractor.id, storage_path: path, file_name: f.name,
+            contractor_id: contractorId, storage_path: path, file_name: f.name,
           });
         }
       }
