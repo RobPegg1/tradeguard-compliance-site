@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /update.html
+
+Sitemap: https://tradeguard-compliance.netlify.app/sitemap.xml
