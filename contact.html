@@ -250,8 +250,8 @@
     }
   });
 
-  function showStatus(cls, msg) { statusMsg.className = cls; statusMsg.textContent = msg; }
-  function hideStatus() { statusMsg.className = ''; statusMsg.style.display = 'none'; }
+  function showStatus(cls, msg) { statusMsg.removeAttribute('style'); statusMsg.className = cls; statusMsg.textContent = msg; }
+  function hideStatus() { statusMsg.removeAttribute('style'); statusMsg.className = ''; }
   function val(id) { return document.getElementById(id).value.trim(); }
 </script>
 </body>
