@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-V5LZEHCEKS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-V5LZEHCEKS');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get a Quote | TradeGuard Compliance</title>
+<meta name="description" content="Request a quote for gas safety, EICR, fire safety, PAT testing or any other compliance service. Tell us the detail up front and we'll come back with an accurate price, fast.">
+<link rel="canonical" href="https://tradeguardcompliance.co.uk/get-a-quote.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Get a Quote | TradeGuard Compliance">
+<meta property="og:description" content="Request a quote for gas safety, EICR, fire safety, PAT testing or any other compliance service.">
+<meta property="og:url" content="https://tradeguardcompliance.co.uk/get-a-quote.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/main.css">
+<style>
+  /* Form-specific rules not covered by the shared design system. */
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--teal-dark); margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .card h2 .num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; color: var(--navy); }
+  label.required::after { content: " *"; color: var(--danger, #a3291b); }
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], input[type=url], textarea, select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14.5px; background: #fbfcfd; color: var(--navy);
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px var(--teal-light); }
+  textarea { min-height: 64px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; }
+  @media (max-width: 640px) { .row2, .row3 { grid-template-columns: 1fr; } }
+  .checkbox-line { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; }
+  .checkbox-line input { width: 19px; height: 19px; accent-color: var(--teal); flex-shrink: 0; }
+  .checkbox-line span { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .service-row { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .service-check { display: flex; align-items: center; gap: 10px; padding: 13px 14px; font-weight: 700; font-size: 14.5px; color: var(--navy); cursor: pointer; margin: 0; }
+  .service-check input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--teal); flex-shrink: 0; }
+  .service-detail { display: none; padding: 4px 16px 16px; background: #fafbfc; border-top: 1px solid var(--border); }
+  .service-row.open .service-detail { display: block; }
+  .service-detail label { margin-top: 10px; }
+  .submit-btn { width: 100%; margin-top: 22px; padding: 14px; border: none; border-radius: 10px; background: var(--teal); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .submit-btn:disabled { opacity: .6; cursor: default; }
+  #statusMsg { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 14px; display: none; }
+  #statusMsg.ok { display: block; background: #e8f5ee; color: #1b6e3d; }
+  #statusMsg.err { display: block; background: #fdecea; color: #a3291b; }
+  #statusMsg.loading { display: block; background: #eef2f6; color: var(--navy); }
+  .hp-field { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+      </span>
+      <span class="brand-name">Trade<span>Guard</span> Compliance</span>
+    </a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="/services/">Services</a>
+      <a href="/about.html">About</a>
+      <a href="/subcontractors.html">Subcontractor Sign-Up</a>
+      <a href="/contact.html">Contact</a>
+      <a class="nav-cta" href="/get-a-quote.html" aria-current="page">Get a quote</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumbs"><a href="/">Home</a><span class="sep">/</span>Get a quote</div>
+    <h1>Get a quote</h1>
+    <p class="lede">The more detail you give us here, the more likely we can come back with one accurate price first time, rather than a round of questions before we can quote properly.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap-narrow">
+
+    <div class="card">
+      <form id="quoteForm">
+        <!-- honeypot -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website_2">Leave this field blank</label>
+          <input type="text" id="website_2" name="website_2" tabindex="-1" autocomplete="off">
+        </div>
+
+        <h2><span class="num">1</span>Property / site details</h2>
+        <label class="required">Property / site address</label>
+        <textarea id="property_address" required placeholder="Address, or the main address if it's a portfolio"></textarea>
+        <div class="row2">
+          <div>
+            <label>Site type</label>
+            <select id="site_type">
+              <option value="">Select one</option>
+              <option>Residential block / managing agent</option>
+              <option>Single let property</option>
+              <option>Warehouse / logistics site</option>
+              <option>Portfolio (multiple sites)</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Number of properties / units in scope</label>
+            <input type="number" id="property_count" min="1" inputmode="numeric" placeholder="e.g. 1, or 12 for a block">
+          </div>
+        </div>
+        <label>Access arrangements</label>
+        <textarea id="access_notes" placeholder="e.g. keys held by us, tenant needs 48hrs notice, site only accessible Mon-Fri 9-5, on-site contact required"></textarea>
+
+        <h2 style="margin-top:28px;"><span class="num">2</span>Which service(s) do you need?</h2>
+        <p style="font-size:13.5px; color:var(--text-muted); margin:-6px 0 14px;">Tick everything that applies and fill in the quantities &mdash; this is what lets an engineer quote accurately without coming back to ask.</p>
+        <div id="servicesWrap"></div>
+
+        <h2 style="margin-top:28px;"><span class="num">3</span>Timescale</h2>
+        <div class="row2">
+          <div>
+            <label>Timescale</label>
+            <select id="timescale">
+              <option value="">Select one</option>
+              <option>As soon as possible</option>
+              <option>Within 2 weeks</option>
+              <option>Within a month</option>
+              <option>Just getting quotes</option>
+            </select>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <div class="checkbox-line" style="margin-top:9px;"><input type="checkbox" id="cert_lapsed"><span>A certificate has already lapsed</span></div>
+          </div>
+        </div>
+        <div class="checkbox-line"><input type="checkbox" id="own_branding"><span>Reports need to be issued under our own branding</span></div>
+
+        <h2 style="margin-top:28px;"><span class="num">4</span>Your details</h2>
+        <div class="row2">
+          <div><label class="required">Your name</label><input type="text" id="contact_name" required></div>
+          <div><label class="required">Phone</label><input type="tel" id="phone" required></div>
+        </div>
+        <label class="required">Email</label>
+        <input type="email" id="email" required>
+
+        <h2 style="margin-top:28px;"><span class="num">5</span>Anything else</h2>
+        <label>Anything else we should know?</label>
+        <textarea id="notes" placeholder="Budget expectations, previous engineer issues, anything that'll help us quote accurately"></textarea>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Request a quote</button>
+      </form>
+      <div id="statusMsg"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px; border-left:4px solid var(--teal);">
+      <p style="margin:0; font-size:14.5px;"><strong style="color:var(--navy);">Just a general question, not a specific job?</strong> Use our <a href="/contact.html" style="color:var(--teal-dark); font-weight:700;">contact form</a> instead.</p>
+    </div>
+    <div class="card" style="margin-top:14px; border-left:4px solid var(--teal);">
+      <p style="margin:0; font-size:14.5px;"><strong style="color:var(--navy);">Are you an engineer or compliance contractor?</strong> Join our subcontractor panel instead &mdash; <a href="/subcontractors.html" style="color:var(--teal-dark); font-weight:700;">register your details and rates here</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a class="brand" href="/" style="margin-bottom:6px; display:inline-flex;">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="brand-name">Trade<span>Guard</span> Compliance</span>
+      </a>
+      <p class="footer-about">Gas, electrical and fire compliance for landlords, managing agents and warehouse operators, delivered by a vetted engineer network.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="/services/gas-safety-cp12.html">Gas Safety / CP12</a></li>
+        <li><a href="/services/eicr-electrical-testing.html">EICR</a></li>
+        <li><a href="/services/fire-risk-assessment.html">Fire Risk Assessment</a></li>
+        <li><a href="/services/fire-door-inspection.html">Fire Door Inspection</a></li>
+        <li><a href="/services/fire-extinguisher-servicing.html">Extinguisher Servicing</a></li>
+        <li><a href="/services/pat-testing.html">PAT Testing</a></li>
+        <li><a href="/services/racking-inspection-sema.html">Racking Inspection</a></li>
+        <li><a href="/services/forklift-loler-inspection.html">Forklift / LOLER Inspection</a></li>
+        <li><a href="/services/mhe-servicing.html">MHE Servicing</a></li>
+        <li><a href="/services/loading-bay-equipment-servicing.html">Loading Bay Equipment</a></li>
+        <li><a href="/services/emergency-lighting-testing.html">Emergency Lighting Testing</a></li>
+        <li><a href="/services/fire-alarm-servicing.html">Fire Alarm Servicing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li><a href="/subcontractors.html">Subcontractor sign-up</a></li>
+        <li><a href="/subcontractor-policy.html">Subcontractor terms &amp; policy</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Get in touch</h4>
+      <ul>
+        <li><a href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a></li>
+        <li><a href="tel:07500475477">07500 475477</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; <span id="yr"></span> TradeGuard Compliance Ltd. All rights reserved. Registered in England &amp; Wales. Company No. 17644388.</div>
+</footer>
+
+<script src="/assets/js/nav.js"></script>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://angzvzkcjfbicnwmtjcv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Each service's quoting-relevant fields. Keys match the fields an engineer
+  // actually needs to price the job without coming back to ask.
+  const SERVICES = [
+    {
+      slug: 'gas_safety_cp12', name: 'Gas Safety / CP12',
+      fields: [
+        { id: 'number_of_properties', label: 'Number of properties needing a CP12', type: 'number' },
+        { id: 'total_appliances', label: 'Total number of gas appliances to test', type: 'number' },
+        { id: 'boiler_location', label: 'Boiler location (optional)', type: 'text', placeholder: 'e.g. kitchen cupboard, loft, airing cupboard' },
+      ],
+    },
+    {
+      slug: 'eicr', name: 'EICR (Electrical Testing)',
+      fields: [
+        { id: 'number_of_properties', label: 'Number of properties / units', type: 'number' },
+        { id: 'property_type', label: 'Property type', type: 'select', options: ['Domestic', 'Commercial', 'Communal / landlord areas'] },
+        { id: 'approx_circuits', label: 'Approx. circuits per property (optional)', type: 'number' },
+      ],
+    },
+    {
+      slug: 'fire_risk_assessment', name: 'Fire Risk Assessment',
+      fields: [
+        { id: 'building_type', label: 'Building type', type: 'text', placeholder: 'e.g. HMO, block of flats, warehouse, office' },
+        { id: 'number_of_floors', label: 'Number of floors / storeys', type: 'number' },
+        { id: 'floor_area_sqm', label: 'Approx. floor area, sqm (optional)', type: 'number' },
+        { id: 'existing_fra', label: 'Is there an existing FRA?', type: 'select', options: ['Yes - needs review/update', 'No - this is the first assessment'] },
+      ],
+    },
+    {
+      slug: 'fire_door_inspection', name: 'Fire Door Inspection',
+      fields: [
+        { id: 'number_of_doors', label: 'Number of fire doors', type: 'number' },
+      ],
+    },
+    {
+      slug: 'fire_extinguisher_servicing', name: 'Extinguisher Servicing',
+      fields: [
+        { id: 'number_of_extinguishers', label: 'Number of extinguishers', type: 'number' },
+        { id: 'extinguisher_types', label: 'Types, if known (optional)', type: 'text', placeholder: 'e.g. CO2, water, foam, powder, wet chemical' },
+      ],
+    },
+    {
+      slug: 'pat_testing', name: 'PAT Testing',
+      fields: [
+        { id: 'number_of_appliances', label: 'Number of appliances / items', type: 'number' },
+      ],
+    },
+    {
+      slug: 'racking_inspection', name: 'Racking Inspection (SEMA)',
+      fields: [
+        { id: 'number_of_bays', label: 'Number of racking bays / runs', type: 'number' },
+        { id: 'warehouse_floor_area_sqm', label: 'Warehouse floor area, sqm (optional)', type: 'number' },
+      ],
+    },
+    {
+      slug: 'forklift_loler_inspection', name: 'Forklift / LOLER Inspection',
+      fields: [
+        { id: 'number_of_trucks', label: 'Number of trucks', type: 'number' },
+        { id: 'truck_types', label: 'Truck type(s), if known (optional)', type: 'text', placeholder: 'e.g. counterbalance, reach, pallet truck' },
+      ],
+    },
+    {
+      slug: 'mhe_servicing', name: 'MHE Servicing',
+      fields: [
+        { id: 'number_of_units', label: 'Number of units', type: 'number' },
+        { id: 'equipment_types', label: 'Equipment type(s), if known (optional)', type: 'text' },
+      ],
+    },
+    {
+      slug: 'loading_bay_equipment', name: 'Loading Bay Equipment Servicing',
+      fields: [
+        { id: 'number_of_units', label: 'Number of dock levellers / doors', type: 'number' },
+      ],
+    },
+    {
+      slug: 'emergency_lighting_testing', name: 'Emergency Lighting Testing',
+      fields: [
+        { id: 'number_of_fittings', label: 'Number of fittings', type: 'number' },
+        { id: 'floor_area_sqm', label: 'Building floor area, sqm (optional)', type: 'number' },
+      ],
+    },
+    {
+      slug: 'fire_alarm_servicing', name: 'Fire Alarm Servicing',
+      fields: [
+        { id: 'system_type', label: 'System type', type: 'select', options: ['Conventional', 'Addressable', 'Not sure'] },
+        { id: 'number_of_zones_devices', label: 'Number of zones / devices (approx.)', type: 'number' },
+      ],
+    },
+  ];
+
+  const servicesWrap = document.getElementById('servicesWrap');
+  const form = document.getElementById('quoteForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusMsg = document.getElementById('statusMsg');
+  const formLoadedAt = Date.now();
+
+  servicesWrap.innerHTML = SERVICES.map((s, i) => `
+    <div class="service-row" data-slug="${s.slug}">
+      <label class="service-check">
+        <input type="checkbox" class="svc-toggle" data-slug="${s.slug}">
+        ${escapeHtml(s.name)}
+      </label>
+      <div class="service-detail">
+        ${s.fields.map(f => renderField(s.slug, f)).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  function renderField(slug, f) {
+    const fid = `svc__${slug}__${f.id}`;
+    if (f.type === 'select') {
+      return `<label>${escapeHtml(f.label)}</label>
+        <select id="${fid}" class="svc-field" data-slug="${slug}" data-field="${f.id}">
+          <option value="">Select</option>
+          ${f.options.map(o => `<option>${escapeHtml(o)}</option>`).join('')}
+        </select>`;
+    }
+    return `<label>${escapeHtml(f.label)}</label>
+      <input type="${f.type}" id="${fid}" class="svc-field" data-slug="${slug}" data-field="${f.id}" ${f.type === 'number' ? 'min="0" inputmode="numeric"' : ''} ${f.placeholder ? `placeholder="${escapeHtml(f.placeholder)}"` : ''}>`;
+  }
+
+  document.querySelectorAll('.svc-toggle').forEach(cb => {
+    cb.addEventListener('change', (e) => e.target.closest('.service-row').classList.toggle('open', e.target.checked));
+  });
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function buildServiceDetails() {
+    const result = {};
+    const summaryParts = [];
+    SERVICES.forEach(s => {
+      const toggle = document.querySelector(`.svc-toggle[data-slug="${s.slug}"]`);
+      if (!toggle || !toggle.checked) return;
+      const detail = {};
+      const bits = [];
+      s.fields.forEach(f => {
+        const el = document.getElementById(`svc__${s.slug}__${f.id}`);
+        const v = el ? el.value.trim() : '';
+        if (v !== '') {
+          detail[f.id] = f.type === 'number' ? Number(v) : v;
+          bits.push(`${f.label.replace(' (optional)', '')}: ${v}`);
+        }
+      });
+      result[s.slug] = detail;
+      summaryParts.push(bits.length ? `${s.name} (${bits.join(', ')})` : s.name);
+    });
+    return { detailsObj: result, summaryText: summaryParts.join('; ') };
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideStatus();
+
+    if (document.getElementById('website_2').value.trim() !== '') {
+      showStatus('ok', "Thanks — we've got your enquiry. We'll be in touch within one working day.");
+      form.reset();
+      return;
+    }
+    if (Date.now() - formLoadedAt < 2000) {
+      showStatus('err', 'Please take a moment to review the form before submitting.');
+      return;
+    }
+
+    const anyServiceChecked = [...document.querySelectorAll('.svc-toggle')].some(cb => cb.checked);
+    if (!anyServiceChecked) return showStatus('err', 'Please tick at least one service you need.');
+    if (!val('property_address') || !val('contact_name') || !val('phone') || !val('email')) {
+      return showStatus('err', 'Please fill in the required fields above.');
+    }
+
+    const { detailsObj, summaryText } = buildServiceDetails();
+
+    submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
+    showStatus('loading', 'Sending your enquiry…');
+
+    try {
+      const { error } = await supabase.from('quote_requests').insert({
+        property_address: val('property_address'),
+        site_type: val('site_type') || null,
+        property_count: numOrNull('property_count'),
+        access_notes: val('access_notes') || null,
+        services_needed: summaryText,
+        service_details: detailsObj,
+        timescale: val('timescale') || null,
+        cert_lapsed: document.getElementById('cert_lapsed').checked,
+        own_branding: document.getElementById('own_branding').checked,
+        contact_name: val('contact_name'),
+        email: val('email'),
+        phone: val('phone'),
+        notes: val('notes') || null,
+      });
+      if (error) throw error;
+
+      form.style.display = 'none';
+      showStatus('ok', "Thanks — that's been received. We'll come back with an accredited engineer and a price, usually within one working day.");
+    } catch (err) {
+      console.error(err);
+      showStatus('err', "Something went wrong sending that. Please try again, or email robert@rlpadvisory.co.uk / call 07500 475477 directly.");
+      submitBtn.disabled = false; submitBtn.textContent = 'Request a quote';
+    }
+  });
+
+  function showStatus(cls, msg) { statusMsg.removeAttribute('style'); statusMsg.className = cls; statusMsg.textContent = msg; }
+  function hideStatus() { statusMsg.removeAttribute('style'); statusMsg.className = ''; }
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function numOrNull(id) { const v = document.getElementById(id).value; return v === '' ? null : Number(v); }
+</script>
+</body>
+</html>
