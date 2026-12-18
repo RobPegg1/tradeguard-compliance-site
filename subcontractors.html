@@ -210,6 +210,13 @@
         <textarea id="notes" placeholder="Availability over Christmas, preferred job types, anything else worth knowing"></textarea>
       </div>
 
+      <div class="card" style="margin-bottom:16px;">
+        <div class="checkbox-line">
+          <input type="checkbox" id="policy_agreed" required>
+          <span>I have read and agree to TradeGuard Compliance's <a href="/subcontractor-policy.html" target="_blank" rel="noopener">Subcontractor Terms &amp; Policy</a> <span style="color:var(--danger, #a3291b);">*</span></span>
+        </div>
+      </div>
+
       <button type="submit" class="submit-btn" id="submitBtn">Submit rate card</button>
     </form>
     <div id="statusMsg"></div>
@@ -368,6 +375,9 @@
     if (!val('company_name') || !val('contact_name') || !val('phone') || !val('email')) {
       return showStatus('err', 'Please fill in all the required company detail fields.');
     }
+    if (!document.getElementById('policy_agreed').checked) {
+      return showStatus('err', 'Please confirm you agree to the Subcontractor Terms & Policy before submitting.');
+    }
 
     submitBtn.disabled = true; submitBtn.textContent = 'Submitting…';
     showStatus('loading', 'Submitting your rate card…');
@@ -402,6 +412,9 @@
         emergency_surcharge_pct: numOrNull('emergency_surcharge_pct'),
         other_services: val('other_services') || null,
         notes: val('notes') || null,
+        policy_agreed: true,
+        policy_agreed_at: new Date().toISOString(),
+        policy_version: '2026-12-18',
       });
 
       if (cErr) throw cErr;
