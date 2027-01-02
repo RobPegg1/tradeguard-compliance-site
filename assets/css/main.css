@@ -191,6 +191,7 @@ p { color: var(--body); margin: 0 0 16px; }
 .svc-icon svg { width: 24px; height: 24px; stroke: var(--teal-dark); }
 .svc-card h3 { color: var(--navy); margin-bottom: 8px; }
 .svc-card p { font-size: 14.5px; margin: 0; color: var(--muted); }
+.svc-price { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--navy); background: var(--gold-light); padding: 4px 10px; border-radius: 999px; }
 .svc-link { margin-top: 14px; font-size: 13.5px; font-weight: 700; color: var(--teal-dark); display: flex; align-items: center; gap: 6px; }
 
 /* why / trust list */
@@ -274,3 +275,105 @@ p { color: var(--body); margin: 0 0 16px; }
   .section { padding: 44px 0; }
   .cta-band { padding: 36px 24px; }
 }
+
+/* Accreditation trust strip — benchmarked against enterprise compliance sites */
+.accred-strip {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 22px 0;
+}
+.accred-label {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 0 0 16px;
+}
+.accred-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+}
+.accred-badge {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy-mid);
+  background: var(--teal-light);
+  border: 1px solid #cfe9e9;
+  border-radius: 999px;
+  padding: 7px 16px;
+  white-space: nowrap;
+}
+
+/* ---------- hero v2: brighter, split layout, benchmarked against Checkatrade ---------- */
+.hero-v2 {
+  background: linear-gradient(160deg, #eafbfa 0%, #ffffff 55%, #fef9ec 100%);
+  position: relative; overflow: hidden;
+}
+.hero-v2::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 92% 8%, rgba(15,143,143,.16) 0%, transparent 48%);
+}
+.hero-v2-inner {
+  position: relative; max-width: var(--max); margin: 0 auto; padding: 56px 20px 60px;
+  display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center;
+}
+@media (max-width: 900px) { .hero-v2-inner { grid-template-columns: 1fr; padding-top: 40px; } }
+.hero-v2 .hero-badge {
+  display: inline-flex; align-items: center; gap: 8px; background: #fff;
+  border: 1px solid #cfe9e9; color: var(--teal-dark); font-size: 13px; font-weight: 700;
+  padding: 7px 14px; border-radius: 999px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+}
+.hero-v2 .hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+.hero-v2 h1 { color: var(--navy); max-width: 620px; }
+.hero-v2 .lede { color: var(--body); max-width: 560px; }
+.hero-v2 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+
+/* loud trust-pill row, same visual job as Checkatrade's "Checked trades / 6M+ reviews / guarantee" row */
+.trust-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.trust-pill {
+  display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border);
+  border-radius: 999px; padding: 9px 16px 9px 10px; font-size: 13.5px; font-weight: 700; color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+.trust-pill .pip {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--teal-light);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.trust-pill .pip svg { width: 13px; height: 13px; stroke: var(--teal-dark); }
+
+/* hero photo panel — placeholder until licensed photography is dropped in */
+.hero-photo {
+  position: relative; border-radius: var(--radius-lg); overflow: hidden;
+  aspect-ratio: 4 / 3.1; box-shadow: var(--shadow-lg);
+  background: linear-gradient(135deg, var(--teal) 0%, var(--navy) 100%);
+}
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-photo .photo-fallback {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 10px; color: #eafbfa; padding: 24px;
+}
+.hero-photo .photo-fallback svg { width: 46px; height: 46px; stroke: #fff; opacity: .85; }
+.hero-photo .photo-fallback span { font-size: 13px; font-weight: 600; color: #cfe9e9; max-width: 220px; }
+.hero-photo .badge-float {
+  position: absolute; left: 16px; bottom: 16px; background: #fff; border-radius: 12px;
+  padding: 10px 14px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px;
+}
+.hero-photo .badge-float .pip { width: 30px; height: 30px; border-radius: 50%; background: var(--gold-light); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.hero-photo .badge-float .pip svg { width: 15px; height: 15px; stroke: var(--gold); }
+.hero-photo .badge-float strong { font-size: 13px; color: var(--navy); display: block; }
+.hero-photo .badge-float small { font-size: 11.5px; color: var(--muted); }
+
+/* ---------- pill nav for service categories (Checkatrade-style category browsing) ---------- */
+.pill-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px; }
+.pill-nav button {
+  font-family: inherit; font-size: 14px; font-weight: 700; color: var(--navy);
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 999px;
+  padding: 10px 20px; cursor: pointer; transition: all .15s;
+}
+.pill-nav button:hover { border-color: var(--teal); }
+.pill-nav button.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+.svc-group { display: none; }
+.svc-group.active { display: grid; }

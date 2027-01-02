@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Start your account — TradeGuard Compliance platform</title>
+<style>
+  :root {
+    --navy: #0f2a43; --navy-dark: #0a1c2e; --teal: #0f8f8f; --teal-light: #e6f5f5;
+    --grey: #5a6672; --border: #d7dde2; --bg: #f4f7f9; --danger: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); margin: 0; color: #1c2733; -webkit-text-size-adjust: 100%;
+  }
+  .topbar { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); padding: 18px 20px; }
+  .topbar-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+  .logo span { color: #5fd4d4; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 80px; }
+
+  .card { max-width: 420px; margin: 48px auto; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; }
+  .card h1 { font-size: 20px; color: var(--navy); margin: 0 0 6px; }
+  .card p.sub { font-size: 13.5px; color: var(--grey); margin: 0 0 20px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; color: var(--navy); }
+  input[type=email], input[type=password], input[type=text] {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; font-family: inherit; background: #fbfcfd;
+  }
+  input:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px var(--teal-light); }
+  .hint { font-size: 12px; color: var(--grey); margin-top: 4px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 9px; font-weight: 700; font-size: 14.5px; cursor: pointer; border: none; }
+  .btn-primary { background: var(--teal); color: #fff; width: 100%; margin-top: 20px; }
+  .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+  #msg { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 13.5px; display: none; }
+  #msg.err { background: #fdecea; color: #a3291b; border: 1px solid #f5c2bd; display: block; }
+  #msg.ok { background: var(--teal-light); color: var(--navy); border: 1px solid #bfe3e3; display: block; }
+  .foot-link { text-align: center; margin-top: 18px; font-size: 13.5px; color: var(--grey); }
+  .foot-link a { color: var(--teal); font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-inner"><a class="logo" href="index.html">Trade<span>Guard</span></a></div></div>
+
+<div class="wrap">
+  <div class="card">
+    <h1>Set up your account</h1>
+    <p class="sub">Create your own compliance subcontractor panel. No card required to start.</p>
+
+    <form id="signupForm">
+      <label>Company name</label>
+      <input type="text" id="orgName" required placeholder="e.g. Acme Facilities Ltd">
+
+      <label>Work email</label>
+      <input type="email" id="email" required autocomplete="username">
+
+      <label>Password</label>
+      <input type="password" id="password" required minlength="8" autocomplete="new-password">
+      <div class="hint">At least 8 characters.</div>
+
+      <button type="submit" class="btn btn-primary" id="submitBtn">Create account</button>
+      <div id="msg"></div>
+    </form>
+
+    <div class="foot-link">Already set up? <a href="admin.html">Sign in</a></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://angzvzkcjfbicnwmtjcv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { storageKey: 'tradeguard-admin-auth' }
+  });
+
+  const form = document.getElementById('signupForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const msg = document.getElementById('msg');
+
+  function showMsg(text, ok) {
+    msg.className = ok ? 'ok' : 'err';
+    msg.textContent = text;
+  }
+
+  function slugify(name) {
+    const base = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const suffix = Math.random().toString(36).slice(2, 6);
+    return `${base || 'org'}-${suffix}`;
+  }
+
+  async function createOrgForCurrentUser(orgName) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not signed in.');
+
+    const { data: org, error: orgErr } = await supabase
+      .from('organisations')
+      .insert({ slug: slugify(orgName), name: orgName, trading_name: orgName })
+      .select()
+      .single();
+    if (orgErr) throw orgErr;
+
+    const { error: memErr } = await supabase
+      .from('organisation_members')
+      .insert({ organisation_id: org.id, user_id: user.id, role: 'owner' });
+    if (memErr) throw memErr;
+
+    return org;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.style.display = 'none';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating account…';
+
+    const orgName = document.getElementById('orgName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) throw error;
+
+      if (data.session) {
+        // Email confirmation is off (or already confirmed) — session is live now.
+        await createOrgForCurrentUser(orgName);
+        window.location.href = 'admin.html';
+        return;
+      }
+
+      // Email confirmation required — org gets created the moment they sign in,
+      // via the same completion check admin.html runs on login.
+      sessionStorage.setItem('tg_pending_org_name', orgName);
+      showMsg('Check your email to confirm your account, then sign in to finish setup.', true);
+      submitBtn.textContent = 'Check your email';
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Create account';
+      showMsg(err.message || 'Something went wrong. Please try again.', false);
+    }
+  });
+</script>
+</body>
+</html>

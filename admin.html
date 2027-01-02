@@ -69,6 +69,17 @@
 
   .empty { text-align: center; padding: 60px 20px; color: var(--grey); }
 
+  .tab-row { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .tab-btn { background: none; border: none; padding: 10px 4px; margin-right: 18px; font-size: 14.5px; font-weight: 600; color: var(--grey); cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--teal); }
+  .tab-badge { background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 20px; margin-left: 4px; }
+  .quote-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; }
+  .quote-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .quote-addr { font-weight: 700; color: var(--navy); font-size: 15.5px; }
+  .quote-meta { font-size: 13px; color: var(--grey); margin-top: 2px; }
+  .quote-services { font-size: 14px; margin-top: 10px; }
+  .quote-flags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
   /* --- detail modal --- */
   .overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,30,.5); z-index: 50; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; }
   .overlay.open { display: flex; }
@@ -92,7 +103,7 @@
 
 <div class="topbar">
   <div class="topbar-inner">
-    <div><span class="logo">Trade<span>Guard</span> Compliance</span><span class="logo-tag">Admin</span></div>
+    <div><span class="logo" id="orgLogo">Trade<span>Guard</span> Compliance</span><span class="logo-tag">Admin</span></div>
     <button id="signOutBtn">Sign out</button>
   </div>
 </div>
@@ -111,15 +122,51 @@
     </form>
   </div>
 
+  <div id="onboardView" class="login-card" style="display:none;">
+    <h1>Finish setting up your account</h1>
+    <p style="font-size:13.5px;color:var(--grey);margin:-8px 0 4px;">One-time step — tell us your company name and we'll set up your panel.</p>
+    <form id="onboardForm">
+      <label>Company name</label>
+      <input type="text" id="onboardOrgName" required placeholder="e.g. Acme Facilities Ltd">
+      <button type="submit" class="btn btn-primary" id="onboardBtn">Continue</button>
+      <div id="onboardMsg"></div>
+    </form>
+  </div>
+
   <div id="dashView" style="display:none;">
-    <div class="stats-row" id="statsRow"></div>
-    <div class="toolbar">
-      <input type="text" id="searchBox" placeholder="Search by company, contact or email…">
-      <select id="serviceFilter"><option value="">All services</option></select>
-      <select id="coverageFilter"><option value="">National &amp; regional</option><option value="national">National only</option><option value="regional">Regional only</option></select>
-      <button class="btn-outline" id="refreshBtn">Refresh</button>
+    <div class="tab-row">
+      <button class="tab-btn active" data-tab="subs">Subcontractors</button>
+      <button class="tab-btn" data-tab="quotes">Quote requests <span id="quoteBadge" class="tab-badge" style="display:none;"></span></button>
+      <button class="tab-btn" data-tab="services">Services</button>
     </div>
-    <div id="listWrap"><div class="empty">Loading submissions…</div></div>
+
+    <div id="subsTab">
+      <div class="stats-row" id="statsRow"></div>
+      <div class="toolbar">
+        <input type="text" id="searchBox" placeholder="Search by company, contact or email…">
+        <select id="serviceFilter"><option value="">All services</option></select>
+        <select id="coverageFilter"><option value="">National &amp; regional</option><option value="national">National only</option><option value="regional">Regional only</option></select>
+        <button class="btn-outline" id="refreshBtn">Refresh</button>
+      </div>
+      <div id="listWrap"><div class="empty">Loading submissions…</div></div>
+    </div>
+
+    <div id="quotesTab" style="display:none;">
+      <div id="quotesWrap"><div class="empty">Loading quote requests…</div></div>
+    </div>
+
+    <div id="servicesTab" style="display:none;">
+      <p style="font-size:13.5px;color:var(--grey);margin:0 0 16px;">These are the services that show up on your subcontractor sign-up page and quote form. Add the ones your business covers.</p>
+      <div id="servicesListWrap"><div class="empty">Loading services…</div></div>
+      <form id="addServiceForm" class="quote-card" style="margin-top:16px;">
+        <div class="kv-grid" style="grid-template-columns: 2fr 1fr; gap:12px 16px;">
+          <div><label>Service name</label><input type="text" id="newServiceName" required placeholder="e.g. Boiler Servicing"></div>
+          <div><label>Rate unit label</label><input type="text" id="newServiceUnit" required placeholder="e.g. per boiler"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="addServiceBtn" style="margin-top:14px;">Add service</button>
+        <div id="addServiceMsg"></div>
+      </form>
+    </div>
   </div>
 
 </div>
@@ -146,18 +193,72 @@
   });
 
   const loginView = document.getElementById('loginView');
+  const onboardView = document.getElementById('onboardView');
   const dashView = document.getElementById('dashView');
   const signOutBtn = document.getElementById('signOutBtn');
   const loginForm = document.getElementById('loginForm');
   const loginBtn = document.getElementById('loginBtn');
   const loginMsg = document.getElementById('loginMsg');
+  const onboardForm = document.getElementById('onboardForm');
+  const onboardBtn = document.getElementById('onboardBtn');
+  const onboardMsg = document.getElementById('onboardMsg');
+  const orgLogo = document.getElementById('orgLogo');
 
   let allContractors = [];
   let allServices = [];
+  let currentOrg = null; // { id, name, trading_name, ... }
+
+  function slugify(name) {
+    const base = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const suffix = Math.random().toString(36).slice(2, 6);
+    return `${base || 'org'}-${suffix}`;
+  }
+
+  // Resolves (or creates) the organisation the signed-in user belongs to.
+  // Returns null if the user has no org yet and needs the onboarding step.
+  async function resolveOrg() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+
+    const { data: membership } = await supabase
+      .from('organisation_members')
+      .select('organisation_id, organisations(*)')
+      .eq('user_id', user.id)
+      .limit(1)
+      .maybeSingle();
+
+    if (membership && membership.organisations) return membership.organisations;
+
+    // No membership yet — if they just confirmed a signup email, finish it now.
+    const pendingName = sessionStorage.getItem('tg_pending_org_name');
+    if (pendingName) {
+      sessionStorage.removeItem('tg_pending_org_name');
+      return await createOrgForCurrentUser(pendingName, user.id);
+    }
+    return null;
+  }
+
+  async function createOrgForCurrentUser(orgName, userId) {
+    const { data: org, error: orgErr } = await supabase
+      .from('organisations')
+      .insert({ slug: slugify(orgName), name: orgName, trading_name: orgName })
+      .select()
+      .single();
+    if (orgErr) throw orgErr;
+
+    const { error: memErr } = await supabase
+      .from('organisation_members')
+      .insert({ organisation_id: org.id, user_id: userId, role: 'owner' });
+    if (memErr) throw memErr;
+
+    return org;
+  }
 
   async function init() {
     const { data: { session } } = await supabase.auth.getSession();
-    if (session) { showDash(); } else { showLogin(); }
+    if (!session) { showLogin(); return; }
+    currentOrg = await resolveOrg();
+    if (currentOrg) { showDash(); } else { showOnboard(); }
   }
   init();
 
@@ -167,14 +268,164 @@
 
   function showLogin() {
     loginView.style.display = 'block';
+    onboardView.style.display = 'none';
     dashView.style.display = 'none';
     signOutBtn.style.display = 'none';
   }
+  function showOnboard() {
+    loginView.style.display = 'none';
+    onboardView.style.display = 'block';
+    dashView.style.display = 'none';
+    signOutBtn.style.display = 'inline-block';
+  }
   function showDash() {
     loginView.style.display = 'none';
+    onboardView.style.display = 'none';
     dashView.style.display = 'block';
     signOutBtn.style.display = 'inline-block';
+    orgLogo.textContent = currentOrg.trading_name || currentOrg.name;
+    document.querySelector('.logo-tag').textContent =
+      currentOrg.plan === 'internal' ? 'Admin' : `Admin · ${currentOrg.plan} plan`;
     loadData();
+    loadQuoteRequests();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('subsTab').style.display = btn.dataset.tab === 'subs' ? 'block' : 'none';
+      document.getElementById('quotesTab').style.display = btn.dataset.tab === 'quotes' ? 'block' : 'none';
+      document.getElementById('servicesTab').style.display = btn.dataset.tab === 'services' ? 'block' : 'none';
+      if (btn.dataset.tab === 'services') loadServicesTab();
+    });
+  });
+
+  const servicesListWrap = document.getElementById('servicesListWrap');
+  const addServiceForm = document.getElementById('addServiceForm');
+  const addServiceBtn = document.getElementById('addServiceBtn');
+  const addServiceMsg = document.getElementById('addServiceMsg');
+  let orgServices = [];
+
+  function slugifyService(name) {
+    return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '') || 'service';
+  }
+
+  async function loadServicesTab() {
+    servicesListWrap.innerHTML = '<div class="empty">Loading services…</div>';
+    const { data, error } = await supabase
+      .from('services')
+      .select('*')
+      .eq('organisation_id', currentOrg.id)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      servicesListWrap.innerHTML = '<div class="empty">Could not load services.</div>';
+      return;
+    }
+    orgServices = data || [];
+    renderServicesList();
+  }
+
+  function renderServicesList() {
+    if (!orgServices.length) {
+      servicesListWrap.innerHTML = '<div class="empty">No services added yet — add your first one below.</div>';
+      return;
+    }
+    servicesListWrap.innerHTML = '<div class="sub-list">' + orgServices.map(s => `
+      <div class="sub-card" style="cursor:default;">
+        <div class="sub-top">
+          <div>
+            <div class="sub-name">${escapeHtml(s.name)}</div>
+            <div class="sub-sub">Rate unit: ${escapeHtml(s.rate_unit_label || '—')}</div>
+          </div>
+          <button type="button" class="btn-outline remove-service" data-id="${s.id}" style="color:var(--danger);border-color:#f0c4be;">Remove</button>
+        </div>
+      </div>
+    `).join('') + '</div>';
+
+    document.querySelectorAll('.remove-service').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Remove this service? Existing subcontractor rates for it will stay on record but it will no longer show on your sign-up or quote forms.')) return;
+        await supabase.from('services').delete().eq('id', btn.dataset.id);
+        loadServicesTab();
+      });
+    });
+  }
+
+  addServiceForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    addServiceMsg.style.display = 'none';
+    addServiceBtn.disabled = true; addServiceBtn.textContent = 'Adding…';
+    try {
+      const name = document.getElementById('newServiceName').value.trim();
+      const unit = document.getElementById('newServiceUnit').value.trim();
+      const nextSort = orgServices.length ? Math.max(...orgServices.map(s => s.sort_order || 0)) + 1 : 1;
+      const { error } = await supabase.from('services').insert({
+        organisation_id: currentOrg.id,
+        slug: `${slugifyService(name)}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        rate_unit_label: unit,
+        sort_order: nextSort,
+      });
+      if (error) throw error;
+      addServiceForm.reset();
+      loadServicesTab();
+    } catch (err) {
+      addServiceMsg.className = 'err';
+      addServiceMsg.style.display = 'block';
+      addServiceMsg.textContent = err.message || 'Could not add that service.';
+    } finally {
+      addServiceBtn.disabled = false; addServiceBtn.textContent = 'Add service';
+    }
+  });
+
+  const quotesWrap = document.getElementById('quotesWrap');
+  const quoteBadge = document.getElementById('quoteBadge');
+
+  async function loadQuoteRequests() {
+    const { data, error } = await supabase
+      .from('quote_requests')
+      .select('*')
+      .eq('organisation_id', currentOrg.id)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      // Most likely cause right now: no SELECT policy has been added for this
+      // table yet (it was only ever written to, never read back).
+      quotesWrap.innerHTML = '<div class="empty">Could not load quote requests. This table may still need a read policy adding in Supabase — ask Claude/see the note about this.</div>';
+      return;
+    }
+
+    if (!data || !data.length) {
+      quoteBadge.style.display = 'none';
+      quotesWrap.innerHTML = '<div class="empty">No quote requests yet.</div>';
+      return;
+    }
+
+    quoteBadge.style.display = 'inline-block';
+    quoteBadge.textContent = data.length;
+
+    quotesWrap.innerHTML = data.map(q => `
+      <div class="quote-card">
+        <div class="quote-top">
+          <div>
+            <div class="quote-addr">${escapeHtml(q.property_address)}</div>
+            <div class="quote-meta">${escapeHtml(q.contact_name)} &middot; ${escapeHtml(q.email)} &middot; ${escapeHtml(q.phone)}</div>
+          </div>
+          <div class="sub-date">${formatDate(q.created_at, true)}</div>
+        </div>
+        <div class="quote-services"><strong>Needs:</strong> ${escapeHtml(q.services_needed || '—')}</div>
+        ${q.timescale ? `<div class="quote-meta">Timescale: ${escapeHtml(q.timescale)}</div>` : ''}
+        ${q.site_type ? `<div class="quote-meta">Site type: ${escapeHtml(q.site_type)}</div>` : ''}
+        <div class="quote-flags">
+          ${q.cert_lapsed ? '<span class="tag coverage">Certificate lapsed</span>' : ''}
+          ${q.own_branding ? '<span class="tag coverage">Wants own branding</span>' : ''}
+          ${q.status ? `<span class="tag">${escapeHtml(q.status)}</span>` : ''}
+        </div>
+        ${q.notes ? `<div class="notes-block" style="margin-top:10px;">${escapeHtml(q.notes)}</div>` : ''}
+      </div>
+    `).join('');
   }
 
   loginForm.addEventListener('submit', async (e) => {
@@ -190,11 +441,31 @@
       loginMsg.textContent = 'Could not sign in — check your email and password.';
       return;
     }
-    showDash();
+    currentOrg = await resolveOrg();
+    if (currentOrg) { showDash(); } else { showOnboard(); }
+  });
+
+  onboardForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    onboardMsg.style.display = 'none';
+    onboardBtn.disabled = true; onboardBtn.textContent = 'Setting up…';
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const orgName = document.getElementById('onboardOrgName').value.trim();
+      currentOrg = await createOrgForCurrentUser(orgName, user.id);
+      showDash();
+    } catch (err) {
+      onboardMsg.className = 'err';
+      onboardMsg.style.display = 'block';
+      onboardMsg.textContent = err.message || 'Something went wrong. Please try again.';
+    } finally {
+      onboardBtn.disabled = false; onboardBtn.textContent = 'Continue';
+    }
   });
 
   signOutBtn.addEventListener('click', async () => {
     await supabase.auth.signOut();
+    currentOrg = null;
     showLogin();
   });
 
@@ -210,11 +481,12 @@
 
   async function loadData() {
     listWrap.innerHTML = '<div class="empty">Loading submissions…</div>';
+    const orgId = currentOrg.id;
     const [{ data: services }, { data: contractors }, { data: rates }, { data: docs }] = await Promise.all([
-      supabase.from('services').select('*').order('sort_order', { ascending: true }),
-      supabase.from('contractors').select('*').order('created_at', { ascending: false }),
-      supabase.from('contractor_rates').select('*'),
-      supabase.from('contractor_documents').select('*'),
+      supabase.from('services').select('*').eq('organisation_id', orgId).order('sort_order', { ascending: true }),
+      supabase.from('contractors').select('*').eq('organisation_id', orgId).order('created_at', { ascending: false }),
+      supabase.from('contractor_rates').select('*').eq('organisation_id', orgId),
+      supabase.from('contractor_documents').select('*').eq('organisation_id', orgId),
     ]);
 
     if (!contractors) {

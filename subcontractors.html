@@ -84,7 +84,7 @@
       <span class="brand-mark">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg>
       </span>
-      <span class="brand-name">Trade<span>Guard</span> Compliance</span>
+      <span class="brand-name" data-org-name>Trade<span>Guard</span> Compliance</span>
     </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
@@ -241,7 +241,7 @@
     <div class="footer-brand">
       <a class="brand" href="/" style="margin-bottom:6px; display:inline-flex;">
         <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <span class="brand-name">Trade<span>Guard</span> Compliance</span>
+        <span class="brand-name" data-org-name>Trade<span>Guard</span> Compliance</span>
       </a>
       <p class="footer-about">Gas, electrical and fire compliance for landlords, managing agents and warehouse operators, delivered by a vetted engineer network.</p>
     </div>
@@ -273,12 +273,12 @@
     <div class="footer-col">
       <h4>Get in touch</h4>
       <ul>
-        <li><a href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a></li>
-        <li><a href="tel:07500475477">07500 475477</a></li>
+        <li><a data-org-email href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a></li>
+        <li><a data-org-phone href="tel:07500475477">07500 475477</a></li>
       </ul>
     </div>
   </div>
-  <div class="footer-bottom">&copy; <span id="yr"></span> TradeGuard Compliance Ltd. All rights reserved. Registered in England &amp; Wales. Company No. 17644388.</div>
+  <div class="footer-bottom">&copy; <span id="yr"></span> <span data-org-name>TradeGuard Compliance</span> Ltd. All rights reserved. Registered in England &amp; Wales. Company No. 17644388.</div>
 </footer>
 
 <script src="/assets/js/nav.js"></script>
@@ -286,11 +286,15 @@
 
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  import { loadOrg, applyBranding } from '/assets/js/org-brand.js';
 
   const SUPABASE_URL = 'https://angzvzkcjfbicnwmtjcv.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68';
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentOrg = null;
+  const orgReady = loadOrg(supabase).then(org => { currentOrg = org; applyBranding(org); return org; });
 
   const servicesWrap = document.getElementById('servicesWrap');
   const coverageType = document.getElementById('coverage_type');
@@ -311,7 +315,9 @@
   });
 
   async function loadServices() {
-    const { data, error } = await supabase.from('services').select('*').order('sort_order', { ascending: true });
+    await orgReady;
+    const orgId = (currentOrg && currentOrg.id) || '00000000-0000-0000-0000-000000000001';
+    const { data, error } = await supabase.from('services').select('*').eq('organisation_id', orgId).order('sort_order', { ascending: true });
     if (error || !data) {
       servicesWrap.innerHTML = '<p style="color:#a3291b;">Could not load the services list. Please refresh, or contact us directly.</p>';
       return;
@@ -400,6 +406,7 @@
       const updateToken = crypto.randomUUID();
       const { error: cErr } = await supabase.from('contractors').insert({
         id: contractorId,
+        organisation_id: (currentOrg && currentOrg.id) || '00000000-0000-0000-0000-000000000001',
         update_token: updateToken,
         company_name: val('company_name'),
         trading_name: val('trading_name') || null,
@@ -434,6 +441,7 @@
 
       const rateRows = selected.map(cb => ({
         contractor_id: contractorId,
+        organisation_id: (currentOrg && currentOrg.id) || '00000000-0000-0000-0000-000000000001',
         service_id: Number(cb.dataset.id),
         day_rate: numOrNullFromClass('svc-dayrate', cb.dataset.id),
         unit_rate: numOrNullFromClass('svc-unitrate', cb.dataset.id),
@@ -448,7 +456,8 @@
         const { error: upErr } = await supabase.storage.from('contractor-documents').upload(path, f.file);
         if (!upErr) {
           await supabase.from('contractor_documents').insert({
-            contractor_id: contractorId, storage_path: path, file_name: f.name,
+            contractor_id: contractorId, organisation_id: (currentOrg && currentOrg.id) || '00000000-0000-0000-0000-000000000001',
+            storage_path: path, file_name: f.name,
           });
         }
       }
