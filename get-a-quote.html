@@ -240,96 +240,65 @@
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentOrg = null;
-  loadOrg(supabase).then(org => { currentOrg = org; applyBranding(org); });
+  let SERVICES = []; // populated from the org's own `services` table once resolved
 
-  // Each service's quoting-relevant fields. Keys match the fields an engineer
-  // actually needs to price the job without coming back to ask.
-  const SERVICES = [
-    {
-      slug: 'gas_safety_cp12', name: 'Gas Safety / CP12',
-      fields: [
-        { id: 'number_of_properties', label: 'Number of properties needing a CP12', type: 'number' },
-        { id: 'total_appliances', label: 'Total number of gas appliances to test', type: 'number' },
-        { id: 'boiler_location', label: 'Boiler location (optional)', type: 'text', placeholder: 'e.g. kitchen cupboard, loft, airing cupboard' },
-      ],
-    },
-    {
-      slug: 'eicr', name: 'EICR (Electrical Testing)',
-      fields: [
-        { id: 'number_of_properties', label: 'Number of properties / units', type: 'number' },
-        { id: 'property_type', label: 'Property type', type: 'select', options: ['Domestic', 'Commercial', 'Communal / landlord areas'] },
-        { id: 'approx_circuits', label: 'Approx. circuits per property (optional)', type: 'number' },
-      ],
-    },
-    {
-      slug: 'fire_risk_assessment', name: 'Fire Risk Assessment',
-      fields: [
-        { id: 'building_type', label: 'Building type', type: 'text', placeholder: 'e.g. HMO, block of flats, warehouse, office' },
-        { id: 'number_of_floors', label: 'Number of floors / storeys', type: 'number' },
-        { id: 'floor_area_sqm', label: 'Approx. floor area, sqm (optional)', type: 'number' },
-        { id: 'existing_fra', label: 'Is there an existing FRA?', type: 'select', options: ['Yes - needs review/update', 'No - this is the first assessment'] },
-      ],
-    },
-    {
-      slug: 'fire_door_inspection', name: 'Fire Door Inspection',
-      fields: [
-        { id: 'number_of_doors', label: 'Number of fire doors', type: 'number' },
-      ],
-    },
-    {
-      slug: 'fire_extinguisher_servicing', name: 'Extinguisher Servicing',
-      fields: [
-        { id: 'number_of_extinguishers', label: 'Number of extinguishers', type: 'number' },
-        { id: 'extinguisher_types', label: 'Types, if known (optional)', type: 'text', placeholder: 'e.g. CO2, water, foam, powder, wet chemical' },
-      ],
-    },
-    {
-      slug: 'pat_testing', name: 'PAT Testing',
-      fields: [
-        { id: 'number_of_appliances', label: 'Number of appliances / items', type: 'number' },
-      ],
-    },
-    {
-      slug: 'racking_inspection', name: 'Racking Inspection (SEMA)',
-      fields: [
-        { id: 'number_of_bays', label: 'Number of racking bays / runs', type: 'number' },
-        { id: 'warehouse_floor_area_sqm', label: 'Warehouse floor area, sqm (optional)', type: 'number' },
-      ],
-    },
-    {
-      slug: 'forklift_loler_inspection', name: 'Forklift / LOLER Inspection',
-      fields: [
-        { id: 'number_of_trucks', label: 'Number of trucks', type: 'number' },
-        { id: 'truck_types', label: 'Truck type(s), if known (optional)', type: 'text', placeholder: 'e.g. counterbalance, reach, pallet truck' },
-      ],
-    },
-    {
-      slug: 'mhe_servicing', name: 'MHE Servicing',
-      fields: [
-        { id: 'number_of_units', label: 'Number of units', type: 'number' },
-        { id: 'equipment_types', label: 'Equipment type(s), if known (optional)', type: 'text' },
-      ],
-    },
-    {
-      slug: 'loading_bay_equipment', name: 'Loading Bay Equipment Servicing',
-      fields: [
-        { id: 'number_of_units', label: 'Number of dock levellers / doors', type: 'number' },
-      ],
-    },
-    {
-      slug: 'emergency_lighting_testing', name: 'Emergency Lighting Testing',
-      fields: [
-        { id: 'number_of_fittings', label: 'Number of fittings', type: 'number' },
-        { id: 'floor_area_sqm', label: 'Building floor area, sqm (optional)', type: 'number' },
-      ],
-    },
-    {
-      slug: 'fire_alarm_servicing', name: 'Fire Alarm Servicing',
-      fields: [
-        { id: 'system_type', label: 'System type', type: 'select', options: ['Conventional', 'Addressable', 'Not sure'] },
-        { id: 'number_of_zones_devices', label: 'Number of zones / devices (approx.)', type: 'number' },
-      ],
-    },
+  // Curated quoting fields for TradeGuard's own service catalogue, keyed by
+  // the real slugs in the `services` table. Any org/service without a match
+  // here (a new tenant's own services, or a TradeGuard service renamed) just
+  // gets a generic quantity + notes field — still usable, just less tailored.
+  const FIELD_DEFS = {
+    gas_safety: [
+      { id: 'number_of_properties', label: 'Number of properties needing a CP12', type: 'number' },
+      { id: 'total_appliances', label: 'Total number of gas appliances to test', type: 'number' },
+      { id: 'boiler_location', label: 'Boiler location (optional)', type: 'text', placeholder: 'e.g. kitchen cupboard, loft, airing cupboard' },
+    ],
+    eicr: [
+      { id: 'number_of_properties', label: 'Number of properties / units', type: 'number' },
+      { id: 'property_type', label: 'Property type', type: 'select', options: ['Domestic', 'Commercial', 'Communal / landlord areas'] },
+      { id: 'approx_circuits', label: 'Approx. circuits per property (optional)', type: 'number' },
+    ],
+    fra: [
+      { id: 'building_type', label: 'Building type', type: 'text', placeholder: 'e.g. HMO, block of flats, warehouse, office' },
+      { id: 'number_of_floors', label: 'Number of floors / storeys', type: 'number' },
+      { id: 'floor_area_sqm', label: 'Approx. floor area, sqm (optional)', type: 'number' },
+      { id: 'existing_fra', label: 'Is there an existing FRA?', type: 'select', options: ['Yes - needs review/update', 'No - this is the first assessment'] },
+    ],
+    fire_door: [
+      { id: 'number_of_doors', label: 'Number of fire doors', type: 'number' },
+    ],
+    extinguisher: [
+      { id: 'number_of_extinguishers', label: 'Number of extinguishers', type: 'number' },
+      { id: 'extinguisher_types', label: 'Types, if known (optional)', type: 'text', placeholder: 'e.g. CO2, water, foam, powder, wet chemical' },
+    ],
+    pat: [
+      { id: 'number_of_appliances', label: 'Number of appliances / items', type: 'number' },
+    ],
+    racking_inspection: [
+      { id: 'number_of_bays', label: 'Number of racking bays / runs', type: 'number' },
+      { id: 'warehouse_floor_area_sqm', label: 'Warehouse floor area, sqm (optional)', type: 'number' },
+    ],
+    forklift_loler: [
+      { id: 'number_of_trucks', label: 'Number of trucks', type: 'number' },
+      { id: 'truck_types', label: 'Truck type(s), if known (optional)', type: 'text', placeholder: 'e.g. counterbalance, reach, pallet truck' },
+    ],
+    mhe_servicing: [
+      { id: 'number_of_units', label: 'Number of units', type: 'number' },
+      { id: 'equipment_types', label: 'Equipment type(s), if known (optional)', type: 'text' },
+    ],
+    loading_bay_equipment: [
+      { id: 'number_of_units', label: 'Number of dock levellers / doors', type: 'number' },
+    ],
+    emergency_lighting: [
+      { id: 'number_of_fittings', label: 'Number of fittings', type: 'number' },
+      { id: 'floor_area_sqm', label: 'Building floor area, sqm (optional)', type: 'number' },
+    ],
+    fire_alarm_servicing: [
+      { id: 'system_type', label: 'System type', type: 'select', options: ['Conventional', 'Addressable', 'Not sure'] },
+      { id: 'number_of_zones_devices', label: 'Number of zones / devices (approx.)', type: 'number' },
+    ],
+  };
+  const GENERIC_FIELDS = [
+    { id: 'quantity', label: 'Roughly how many / what scale?', type: 'text', placeholder: 'e.g. 12 units, 3 floors, 1 site visit' },
   ];
 
   const servicesWrap = document.getElementById('servicesWrap');
@@ -338,17 +307,45 @@
   const statusMsg = document.getElementById('statusMsg');
   const formLoadedAt = Date.now();
 
-  servicesWrap.innerHTML = SERVICES.map((s, i) => `
-    <div class="service-row" data-slug="${s.slug}">
-      <label class="service-check">
-        <input type="checkbox" class="svc-toggle" data-slug="${s.slug}">
-        ${escapeHtml(s.name)}
-      </label>
-      <div class="service-detail">
-        ${s.fields.map(f => renderField(s.slug, f)).join('')}
+  async function loadServices() {
+    const org = await loadOrg(supabase);
+    currentOrg = org;
+    applyBranding(org);
+    const orgId = (org && org.id) || '00000000-0000-0000-0000-000000000001';
+    const { data } = await supabase
+      .from('services')
+      .select('*')
+      .eq('organisation_id', orgId)
+      .order('sort_order', { ascending: true });
+
+    SERVICES = (data || []).map(row => ({
+      slug: row.slug,
+      name: row.name,
+      fields: FIELD_DEFS[row.slug] || GENERIC_FIELDS,
+    }));
+
+    if (!SERVICES.length) {
+      servicesWrap.innerHTML = '<p style="color:var(--grey, #5a6672); font-size:14px;">No services are set up for this account yet.</p>';
+      return;
+    }
+
+    servicesWrap.innerHTML = SERVICES.map(s => `
+      <div class="service-row" data-slug="${s.slug}">
+        <label class="service-check">
+          <input type="checkbox" class="svc-toggle" data-slug="${s.slug}">
+          ${escapeHtml(s.name)}
+        </label>
+        <div class="service-detail">
+          ${s.fields.map(f => renderField(s.slug, f)).join('')}
+        </div>
       </div>
-    </div>
-  `).join('');
+    `).join('');
+
+    document.querySelectorAll('.svc-toggle').forEach(cb => {
+      cb.addEventListener('change', (e) => e.target.closest('.service-row').classList.toggle('open', e.target.checked));
+    });
+  }
+  const servicesReady = loadServices();
 
   function renderField(slug, f) {
     const fid = `svc__${slug}__${f.id}`;
@@ -362,10 +359,6 @@
     return `<label>${escapeHtml(f.label)}</label>
       <input type="${f.type}" id="${fid}" class="svc-field" data-slug="${slug}" data-field="${f.id}" ${f.type === 'number' ? 'min="0" inputmode="numeric"' : ''} ${f.placeholder ? `placeholder="${escapeHtml(f.placeholder)}"` : ''}>`;
   }
-
-  document.querySelectorAll('.svc-toggle').forEach(cb => {
-    cb.addEventListener('change', (e) => e.target.closest('.service-row').classList.toggle('open', e.target.checked));
-  });
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 

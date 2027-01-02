@@ -137,6 +137,7 @@
     <div class="tab-row">
       <button class="tab-btn active" data-tab="subs">Subcontractors</button>
       <button class="tab-btn" data-tab="quotes">Quote requests <span id="quoteBadge" class="tab-badge" style="display:none;"></span></button>
+      <button class="tab-btn" data-tab="services">Services</button>
     </div>
 
     <div id="subsTab">
@@ -152,6 +153,19 @@
 
     <div id="quotesTab" style="display:none;">
       <div id="quotesWrap"><div class="empty">Loading quote requests…</div></div>
+    </div>
+
+    <div id="servicesTab" style="display:none;">
+      <p style="font-size:13.5px;color:var(--grey);margin:0 0 16px;">These are the services that show up on your subcontractor sign-up page and quote form. Add the ones your business covers.</p>
+      <div id="servicesListWrap"><div class="empty">Loading services…</div></div>
+      <form id="addServiceForm" class="quote-card" style="margin-top:16px;">
+        <div class="kv-grid" style="grid-template-columns: 2fr 1fr; gap:12px 16px;">
+          <div><label>Service name</label><input type="text" id="newServiceName" required placeholder="e.g. Boiler Servicing"></div>
+          <div><label>Rate unit label</label><input type="text" id="newServiceUnit" required placeholder="e.g. per boiler"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="addServiceBtn" style="margin-top:14px;">Add service</button>
+        <div id="addServiceMsg"></div>
+      </form>
     </div>
   </div>
 
@@ -282,7 +296,88 @@
       btn.classList.add('active');
       document.getElementById('subsTab').style.display = btn.dataset.tab === 'subs' ? 'block' : 'none';
       document.getElementById('quotesTab').style.display = btn.dataset.tab === 'quotes' ? 'block' : 'none';
+      document.getElementById('servicesTab').style.display = btn.dataset.tab === 'services' ? 'block' : 'none';
+      if (btn.dataset.tab === 'services') loadServicesTab();
     });
+  });
+
+  const servicesListWrap = document.getElementById('servicesListWrap');
+  const addServiceForm = document.getElementById('addServiceForm');
+  const addServiceBtn = document.getElementById('addServiceBtn');
+  const addServiceMsg = document.getElementById('addServiceMsg');
+  let orgServices = [];
+
+  function slugifyService(name) {
+    return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '') || 'service';
+  }
+
+  async function loadServicesTab() {
+    servicesListWrap.innerHTML = '<div class="empty">Loading services…</div>';
+    const { data, error } = await supabase
+      .from('services')
+      .select('*')
+      .eq('organisation_id', currentOrg.id)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      servicesListWrap.innerHTML = '<div class="empty">Could not load services.</div>';
+      return;
+    }
+    orgServices = data || [];
+    renderServicesList();
+  }
+
+  function renderServicesList() {
+    if (!orgServices.length) {
+      servicesListWrap.innerHTML = '<div class="empty">No services added yet — add your first one below.</div>';
+      return;
+    }
+    servicesListWrap.innerHTML = '<div class="sub-list">' + orgServices.map(s => `
+      <div class="sub-card" style="cursor:default;">
+        <div class="sub-top">
+          <div>
+            <div class="sub-name">${escapeHtml(s.name)}</div>
+            <div class="sub-sub">Rate unit: ${escapeHtml(s.rate_unit_label || '—')}</div>
+          </div>
+          <button type="button" class="btn-outline remove-service" data-id="${s.id}" style="color:var(--danger);border-color:#f0c4be;">Remove</button>
+        </div>
+      </div>
+    `).join('') + '</div>';
+
+    document.querySelectorAll('.remove-service').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Remove this service? Existing subcontractor rates for it will stay on record but it will no longer show on your sign-up or quote forms.')) return;
+        await supabase.from('services').delete().eq('id', btn.dataset.id);
+        loadServicesTab();
+      });
+    });
+  }
+
+  addServiceForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    addServiceMsg.style.display = 'none';
+    addServiceBtn.disabled = true; addServiceBtn.textContent = 'Adding…';
+    try {
+      const name = document.getElementById('newServiceName').value.trim();
+      const unit = document.getElementById('newServiceUnit').value.trim();
+      const nextSort = orgServices.length ? Math.max(...orgServices.map(s => s.sort_order || 0)) + 1 : 1;
+      const { error } = await supabase.from('services').insert({
+        organisation_id: currentOrg.id,
+        slug: `${slugifyService(name)}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        rate_unit_label: unit,
+        sort_order: nextSort,
+      });
+      if (error) throw error;
+      addServiceForm.reset();
+      loadServicesTab();
+    } catch (err) {
+      addServiceMsg.className = 'err';
+      addServiceMsg.style.display = 'block';
+      addServiceMsg.textContent = err.message || 'Could not add that service.';
+    } finally {
+      addServiceBtn.disabled = false; addServiceBtn.textContent = 'Add service';
+    }
   });
 
   const quotesWrap = document.getElementById('quotesWrap');
