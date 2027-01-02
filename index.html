@@ -48,7 +48,7 @@
       <span class="brand-mark">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg>
       </span>
-      <span class="brand-name">Trade<span>Guard</span> Compliance</span>
+      <span class="brand-name" data-org-name>Trade<span>Guard</span> Compliance</span>
     </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
@@ -74,9 +74,23 @@
       <a class="btn btn-ghost" href="/services/">View our services</a>
     </div>
     <div class="hero-stats">
-      <div><div class="stat-num">6</div><div class="stat-label">Compliance services covered</div></div>
+      <div><div class="stat-num">12</div><div class="stat-label">Compliance services covered</div></div>
       <div><div class="stat-num">1</div><div class="stat-label">Point of contact, start to finish</div></div>
-      <div><div class="stat-num">100%</div><div class="stat-label">Engineers accredited &amp; insured</div></div>
+      <div><div class="stat-num">2</div><div class="stat-label">Client segments: property &amp; industrial</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="accred-strip">
+  <div class="wrap">
+    <p class="accred-label">Engineers are vetted against the accreditation scheme for each trade</p>
+    <div class="accred-row">
+      <span class="accred-badge">Gas Safe Register</span>
+      <span class="accred-badge">NICEIC / NAPIT</span>
+      <span class="accred-badge">BAFE SP205</span>
+      <span class="accred-badge">FDIS</span>
+      <span class="accred-badge">FIA Member</span>
+      <span class="accred-badge">SEMA</span>
     </div>
   </div>
 </section>
@@ -275,7 +289,7 @@
       <p>Tell us what you need covered and where — we'll come back with an engineer and a price.</p>
       <div class="cta-actions">
         <a class="btn btn-primary" href="/contact.html">Get in touch</a>
-        <a class="btn btn-light" href="tel:07500475477">Call 07500 475477</a>
+        <a class="btn btn-light" data-org-phone-href href="tel:07500475477">Call <span data-org-phone-text>07500 475477</span></a>
       </div>
     </div>
   </div>
@@ -286,7 +300,7 @@
     <div class="footer-brand">
       <a class="brand" href="/" style="margin-bottom:6px; display:inline-flex;">
         <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <span class="brand-name">Trade<span>Guard</span> Compliance</span>
+        <span class="brand-name" data-org-name>Trade<span>Guard</span> Compliance</span>
       </a>
       <p class="footer-about">Gas, electrical and fire compliance for landlords, managing agents and warehouse operators, delivered by a vetted engineer network.</p>
     </div>
@@ -318,15 +332,32 @@
     <div class="footer-col">
       <h4>Get in touch</h4>
       <ul>
-        <li><a href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a></li>
-        <li><a href="tel:07500475477">07500 475477</a></li>
+        <li><a data-org-email href="mailto:robert@rlpadvisory.co.uk">robert@rlpadvisory.co.uk</a></li>
+        <li><a data-org-phone href="tel:07500475477">07500 475477</a></li>
       </ul>
     </div>
   </div>
-  <div class="footer-bottom">&copy; <span id="yr"></span> TradeGuard Compliance Ltd. All rights reserved. Registered in England &amp; Wales. Company No. 17644388.</div>
+  <div class="footer-bottom">&copy; <span id="yr"></span> <span data-org-name>TradeGuard Compliance</span> Ltd. All rights reserved. Registered in England &amp; Wales. Company No. 17644388.</div>
 </footer>
 
 <script src="/assets/js/nav.js"></script>
 <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  import { loadOrg, applyBranding } from '/assets/js/org-brand.js';
+  const supabase = createClient(
+    'https://angzvzkcjfbicnwmtjcv.supabase.co',
+    'sb_publishable_a7LxEvd1D9o7jMOEA52DtA_MK5F1E68'
+  );
+  loadOrg(supabase).then(org => {
+    applyBranding(org);
+    const phoneLink = document.querySelector('[data-org-phone-href]');
+    if (phoneLink && org && org.contact_phone) {
+      phoneLink.href = `tel:${org.contact_phone.replace(/\s+/g, '')}`;
+      const span = phoneLink.querySelector('[data-org-phone-text]');
+      if (span) span.textContent = org.contact_phone;
+    }
+  });
+</script>
 </body>
 </html>
