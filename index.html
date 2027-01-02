@@ -213,6 +213,40 @@
   </div>
 </section>
 
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center;">Quick estimate</div>
+      <h2>Estimate your cost</h2>
+      <p style="max-width:640px;margin:8px auto 0;text-align:center;color:var(--muted);">For the three services priced per item, enter your count below. Figures are indicative — racking inspection, MHE servicing and loading bay equipment vary too much by site to estimate here and need a quick call instead.</p>
+    </div>
+    <div class="grid grid-3" id="estimator">
+      <div class="card">
+        <h3>PAT Testing</h3>
+        <label style="display:block;font-size:13.5px;color:var(--muted);margin:14px 0 6px;">Number of appliances</label>
+        <input type="number" min="1" value="20" class="est-input" data-calc="pat" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:15px;">
+        <div class="est-result" id="est-pat" style="margin-top:14px;font-weight:700;color:var(--navy);font-size:17px;"></div>
+        <p style="font-size:12.5px;margin-top:8px;">£1.25/item (50 or fewer), £1/item above 50. Minimum call-out £50&ndash;£90 (£70&ndash;£140 in London) applies if the per-item total is lower. Travel beyond the local area may add £0.45&ndash;£0.55/mile.</p>
+      </div>
+      <div class="card">
+        <h3>Extinguisher Servicing</h3>
+        <label style="display:block;font-size:13.5px;color:var(--muted);margin:14px 0 6px;">Number of extinguishers</label>
+        <input type="number" min="1" value="10" class="est-input" data-calc="ext" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:15px;">
+        <div class="est-result" id="est-ext" style="margin-top:14px;font-weight:700;color:var(--navy);font-size:17px;"></div>
+        <p style="font-size:12.5px;margin-top:8px;">~£9/unit plus a site visit charge of around £26&ndash;£31. Larger sites attract bulk discounts per unit.</p>
+      </div>
+      <div class="card">
+        <h3>Fire Door Inspection</h3>
+        <label style="display:block;font-size:13.5px;color:var(--muted);margin:14px 0 6px;">Number of doors</label>
+        <input type="number" min="1" value="15" class="est-input" data-calc="door" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:15px;">
+        <div class="est-result" id="est-door" style="margin-top:14px;font-weight:700;color:var(--navy);font-size:17px;"></div>
+        <p style="font-size:12.5px;margin-top:8px;">£50&ndash;£150/door depending on volume and reporting depth &mdash; single-door jobs sit at the top of this range, large portfolios at the bottom.</p>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:18px;">Indicative only, excludes VAT and travel beyond the local area &mdash; <a href="/contact" style="color:var(--teal-dark);font-weight:700;">get a firm quote</a>.</p>
+  </div>
+</section>
+
 <section class="section section-alt">
   <div class="wrap">
     <div class="section-head">
@@ -366,6 +400,44 @@
       document.getElementById(btn.dataset.target).classList.add('active');
     });
   });
+</script>
+<script>
+  function gbp(n) { return '\u00A3' + n.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+
+  function calcPat(qty) {
+    var rate = qty > 50 ? 1.00 : 1.25;
+    var itemTotal = qty * rate;
+    var calloutFloor = 50; // low end of the £50-£90 (£70-£140 London) published minimum
+    var total = Math.max(itemTotal, calloutFloor);
+    return total;
+  }
+  function calcExt(qty) {
+    var rate = 9.00;
+    var calloutFee = 26.00; // low end of the ~£26-£31 site/technician visit charge
+    return (qty * rate) + calloutFee;
+  }
+  function calcDoor(qty) {
+    // per-door rate tapers from £150 (single door) toward £50 (large portfolio), per published volume-pricing pattern
+    var rate;
+    if (qty <= 1) rate = 150;
+    else if (qty <= 5) rate = 110;
+    else if (qty <= 20) rate = 80;
+    else rate = 50;
+    return qty * rate;
+  }
+
+  function updateEstimates() {
+    var pat = parseInt(document.querySelector('[data-calc="pat"]').value, 10) || 0;
+    var ext = parseInt(document.querySelector('[data-calc="ext"]').value, 10) || 0;
+    var door = parseInt(document.querySelector('[data-calc="door"]').value, 10) || 0;
+    document.getElementById('est-pat').textContent = pat > 0 ? ('From ' + gbp(calcPat(pat))) : '';
+    document.getElementById('est-ext').textContent = ext > 0 ? ('From ' + gbp(calcExt(ext))) : '';
+    document.getElementById('est-door').textContent = door > 0 ? ('From ' + gbp(calcDoor(door))) : '';
+  }
+  document.querySelectorAll('.est-input').forEach(function(el) {
+    el.addEventListener('input', updateEstimates);
+  });
+  updateEstimates();
 </script>
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
